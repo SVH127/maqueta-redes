@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Interactive Network Infrastructure — Team #11 (CONTROL C + CTRL V)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- WebGL 3D Viewport -->
+  <div id="canvas-container"></div>
+  <div class="vignette-overlay"></div>
+
+  <!-- NSQK-style Floating Cursor Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+
+  <!-- Top Navigation & Scene / Camera / Language Switcher -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <span id="brand-badge" class="brand-badge">TEAM #11 · CONTROL C + CTRL V</span>
+      <div class="brand-titles">
+        <h1 id="brand-title">Carl's Jr. — Garza Sada Branch (3D MDF &amp; LAN)</h1>
+        <p id="brand-sub">Primary Case Study · Client-Server Architecture · 48 Wired Nodes</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="scene-switcher">
+        <button id="btn-scene-cj" class="btn active">🍔 Carl's Jr.</button>
+        <button id="btn-scene-he" class="btn">🏨 Hotel Elizabeth</button>
+      </div>
+
+      <div class="pill-group">
+        <button id="btn-view-cutaway" class="btn active">🏢 Cutaway View</button>
+        <button id="btn-view-room" class="btn">👁️ Inside SITE (NSQK 360°)</button>
+      </div>
+
+      <div class="pill-group">
+        <button id="btn-lang-en" class="btn active">EN</button>
+        <button id="btn-lang-es" class="btn">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Architectural Floor Slicer Bar -->
+  <div id="floor-bar" class="floor-bar"></div>
+
+  <!-- Left Quick Node Explorer -->
+  <aside class="left-rail">
+    <div class="rail-header">
+      <h2 id="rail-title">Interactive 3D Nodes</h2>
+    </div>
+    <div id="hotspot-list" class="hotspot-list"></div>
+  </aside>
+
+  <!-- Right Technical Rubric Inspector -->
+  <aside id="inspector-card" class="inspector-card hidden">
+    <div class="inspector-header">
+      <div>
+        <span id="insp-tag" class="inspector-rubric-tag">I21</span>
+        <h3 id="insp-title">Device Title</h3>
+        <div id="insp-sub" class="inspector-subtitle">Subtitle</div>
+      </div>
+      <button id="insp-close" class="close-btn" title="Close">✕</button>
+    </div>
+    <div id="insp-body" class="inspector-body"></div>
+    <div id="insp-actions" class="inspector-actions"></div>
+  </aside>
+
+  <!-- Live Simulation Status Toast -->
+  <div id="sim-banner" class="sim-banner hidden">
+    <span class="pulse-dot"></span>
+    <span id="sim-banner-text">Simulation Active</span>
+  </div>
+
+  <!-- Bottom Interactive Simulation Dock -->
+  <nav class="bottom-dock">
+    <button id="btn-sim-order" class="btn btn-accent">▶ POS Order Flow (OSI)</button>
+    <button id="btn-sim-failover" class="btn">⚡ ISP Failover Test</button>
+    <button id="btn-sim-alarms" class="btn">🔔 Alarms &amp; Voceo (I28/I53)</button>
+    <button id="btn-sim-term" class="btn">💻 SSH &amp; Tasks 1–3 CLI</button>
+  </nav>
+
+  <div id="controls-hint" class="controls-hint">
+    Left-drag: Orbit 360° | Right-drag: Pan | Scroll: Zoom | Click any glowing 3D device to fly &amp; inspect
+  </div>
+
+  <!-- Modal 1: Interactive SSH / Windows NetBIOS & DLP CLI (Phase II Tasks 1, 2, 3) -->
+  <div id="term-modal" class="modal-backdrop hidden">
+    <div class="terminal-window">
+      <div class="term-bar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="term-dots">
+            <i style="background:#ef4444"></i>
+            <i style="background:#f59e0b"></i>
+            <i style="background:#22c55e"></i>
+          </div>
+          <span style="font-size:12px;color:#cbd5e1;font-weight:700">SITE Workstation CLI — PuTTY SSH &amp; Phase II Tasks 1–3</span>
+        </div>
+        <button id="term-close" class="close-btn">✕</button>
+      </div>
+      <div class="term-quick-cmds">
+        <button class="cmd-chip" data-cmd="nbtstat">Task 1: nbtstat -n</button>
+        <button class="cmd-chip" data-cmd="netbios_wins">Task 2: NetBIOS over TCP/IP</button>
+        <button class="cmd-chip" data-cmd="dlp">Task 3: DLP Policies</button>
+        <button class="cmd-chip" data-cmd="ipconfig">ipconfig /all (DNS 8.8.8.8)</button>
+        <button class="cmd-chip" data-cmd="ssh_switch">SSH Grandstream 48p Table</button>
+      </div>
+      <div id="term-output" class="term-output"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Live Incident Alarm & Voceo Chime Soundboard (Rubric I28 & I53) -->
+  <div id="alarm-modal" class="modal-backdrop hidden">
+    <div class="soundboard-window">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <h3 id="alarm-modal-title" style="font-size:16px">Incident Alarm &amp; Voceo Chime Simulator</h3>
+          <p id="alarm-modal-sub" style="font-size:12px;color:var(--text-muted);margin-top:4px">Click any incident to play real acoustic signaling:</p>
+        </div>
+        <button id="alarm-close" class="close-btn">✕</button>
+      </div>
+      <div id="sound-grid" class="sound-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Fullscreen Real On-Site Photo Lightbox -->
+  <div id="photo-modal" class="modal-backdrop hidden" onclick="this.classList.add('hidden')">
+    <img id="lightbox-img" class="lightbox-img" src="" alt="On-site evidence" />
+  </div>
+
+  <!-- 100% Offline Local Scripts (works via double-click file:/// with zero internet!) -->
+  <script src="js/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/scene-cj.js"></script>
+  <script src="js/scene-hotel.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
