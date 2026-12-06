@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" rx="16" fill="#0d1522"/>
+  <rect x="12" y="12" width="616" height="336" rx="12" fill="none" stroke="#b89555" stroke-width="2" opacity="0.5"/>
+  <text x="320" y="42" fill="#f2ebdd" font-family="Segoe UI, Arial" font-size="18" font-weight="bold" text-anchor="middle">Hotel Elizabeth — Servicios Cloud SaaS (WAN)</text>
+
+  <!-- Local Hotel Node -->
+  <rect x="230" y="258" width="180" height="68" rx="10" fill="#183451" stroke="#38bdf8" stroke-width="2"/>
+  <text x="320" y="286" fill="#ffffff" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">Router Recepción (WAN)</text>
+  <text x="320" y="308" fill="#93c5fd" font-family="Consolas, monospace" font-size="12" text-anchor="middle">Totalplay / Megacable</text>
+
+  <!-- Cloud Boxes -->
+  <rect x="34" y="76" width="175" height="110" rx="10" fill="#162235" stroke="#b89555" stroke-width="2"/>
+  <text x="121" y="104" fill="#facc15" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">Reservatio SaaS</text>
+  <text x="121" y="128" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• Motor de Reservas</text>
+  <text x="121" y="148" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• Base de Datos Nube</text>
+  <text x="121" y="168" fill="#86efac" font-family="Consolas, monospace" font-size="11" text-anchor="middle">HTTPS / TLS 1.3</text>
+
+  <rect x="232" y="76" width="176" height="110" rx="10" fill="#162235" stroke="#22c55e" stroke-width="2"/>
+  <text x="320" y="104" fill="#4ade80" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">GoDaddy Hosting</text>
+  <text x="320" y="128" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• hoteleselizabeth.com</text>
+  <text x="320" y="148" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• SSD NVMe + DNS + SSL</text>
+  <text x="320" y="168" fill="#86efac" font-family="Consolas, monospace" font-size="11" text-anchor="middle">99.9% Uptime · cPanel</text>
+
+  <rect x="431" y="76" width="175" height="110" rx="10" fill="#162235" stroke="#38bdf8" stroke-width="2"/>
+  <text x="518" y="104" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">Zoho Mail Suite</text>
+  <text x="518" y="128" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• Correo Corporativo</text>
+  <text x="518" y="148" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">• SPF · DKIM · DMARC</text>
+  <text x="518" y="168" fill="#93c5fd" font-family="Consolas, monospace" font-size="11" text-anchor="middle">IMAP 993 · SMTP 465</text>
+
+  <!-- Connector Lines -->
+  <path d="M121 186 L280 258" stroke="#b89555" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <path d="M320 186 L320 258" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <path d="M518 186 L360 258" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4"/>
+</svg>

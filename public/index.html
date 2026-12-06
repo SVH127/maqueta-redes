@@ -126,7 +126,10 @@
 
   <!-- Modal 3: Fullscreen Real On-Site Photo Lightbox -->
   <div id="photo-modal" class="modal-backdrop hidden" onclick="this.classList.add('hidden')">
-    <img id="lightbox-img" class="lightbox-img" src="" alt="On-site evidence" />
+    <div class="lightbox-wrap">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="On-site evidence" />
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
   </div>
 
   <!-- 100% Offline Local Scripts (works via double-click file:/// with zero internet!) -->

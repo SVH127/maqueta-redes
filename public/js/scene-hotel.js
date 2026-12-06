@@ -470,22 +470,12 @@ window.BuildHotelScene = function (THREE) {
   comedorLbl.position.set(3.25, 1.28, -1.65);
   diningBarGrp.add(blueRestWall, buffetLine, barCounter, bottleRack, yellowCove, barTv, comedorLbl);
 
-  // --- LOBBY DETAILS (he_lobby_tree.jpg, he_elev_table.jpg, he_elev_doors.jpg!) ---
-  // Decorated Christmas Tree by Lobby Entrance (he_lobby_tree.jpg!)
-  const xmasTree = new THREE.Group();
-  [0, 1, 2].forEach(tier => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55 - tier * 0.13, 0.75, 12), new THREE.MeshStandardMaterial({ color: 0x0f3d1e, roughness: 0.85 }));
-    cone.position.y = 0.55 + tier * 0.48;
-    xmasTree.add(cone);
-  });
-  for (let o = 0; o < 8; o++) {
-    const orn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), new THREE.MeshBasicMaterial({ color: o % 2 === 0 ? 0xfacc15 : 0xef4444 }));
-    const ang = o * 0.85;
-    orn.position.set(Math.cos(ang) * 0.34, 0.55 + o * 0.14, Math.sin(ang) * 0.34);
-    xmasTree.add(orn);
-  }
-  xmasTree.position.set(-1.55, 0.11, 3.85);
-  lvlLobby.add(xmasTree);
+  // --- LOBBY DETAILS (Potted Bamboo Plant, Wood Slats, TV & Elevator Vestibule — Zero Christmas items!) ---
+  const bambooPot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.34, 12), new THREE.MeshStandardMaterial({ color: 0x1f2937 }));
+  bambooPot.position.set(-1.55, 0.28, 3.85);
+  const bambooFoliage = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.12, 1.35, 10), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }));
+  bambooFoliage.position.set(-1.55, 1.05, 3.85);
+  lvlLobby.add(bambooPot, bambooFoliage);
 
   // Right Lobby Wall: Dark Wood Slats + Blue Panel TV + Black Armchairs + White Console Shelf + Medallas Case (he_lobby_tree.jpg!)
   const woodSlatWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.95, 2.3), matWoodSlats);
@@ -541,17 +531,13 @@ window.BuildHotelScene = function (THREE) {
   const hpPrinter = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.38), matWhiteSteel);
   hpPrinter.position.set(-0.65, 0.42, 2.22);
 
-  // Overhead 3-Tier Curved Oval Soffit (Royal Blue top, Gold-Yellow middle, White lower ring + Christmas Wreath!) — he_reception_close.jpg!
+  // Overhead 3-Tier Curved Oval Soffit (Royal Blue top, Gold-Yellow middle, White lower ring) — he_reception_close.jpg!
   const soffitBlue = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 0.14, 24, 1, false, -Math.PI * 0.4, Math.PI * 0.8), matRoyalBlue);
   soffitBlue.position.set(-0.65, 2.16, 1.25);
   const soffitGold = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.46, 0.10, 24, 1, false, -Math.PI * 0.4, Math.PI * 0.8), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
   soffitGold.position.set(-0.65, 2.04, 1.25);
   const soffitWhite = new THREE.Mesh(new THREE.CylinderGeometry(1.50, 1.50, 0.12, 24, 1, false, -Math.PI * 0.4, Math.PI * 0.8), matWhiteSteel);
   soffitWhite.position.set(-0.65, 1.93, 1.25);
-  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.065, 8, 16), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-  wreath.position.set(-0.25, 1.98, 2.76);
-  const wreathBow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: 0xd91e2b }));
-  wreathBow.position.set(-0.25, 1.78, 2.8);
 
   // Back Royal-Blue Wall + CCTV Multi-Camera Monitor (he_lobby_cctv.jpg!) + Frosted Glass Room-Rates Sign + Yellow Pillar (image4.jpg!)
   const recBackWall = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.95, 0.14), matRoyalBlue);
@@ -576,7 +562,7 @@ window.BuildHotelScene = function (THREE) {
   recMon2.position.set(0.18, 1.23, 2.32);
   recMon2.rotation.y = -0.5;
 
-  recGrp.add(curvedCounter, counterTop, hpPrinter, soffitBlue, soffitGold, soffitWhite, wreath, wreathBow, recBackWall, cctvMon, glassRates, yellowPillar, recMon1, recMon2);
+  recGrp.add(curvedCounter, counterTop, hpPrinter, soffitBlue, soffitGold, soffitWhite, recBackWall, cctvMon, glassRates, yellowPillar, recMon1, recMon2);
 
   // Open Nook immediately to the RIGHT of Reception (Sketch 2/2: "Rack" + "guarda equipaje" + "Casilleros"!)
   const rackLuggageRoom = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), new THREE.MeshStandardMaterial({ color: 0x2b3440, transparent: true, opacity: 0.42 }));
@@ -774,6 +760,9 @@ window.BuildHotelScene = function (THREE) {
   });
   animated.orderPaths = [riserCurve, wanCloudCurve];
 
+  // Expand entire 6-level Hotel Elizabeth architecture by 1.7x horizontally & 1.55x vertically so interiors feel roomy & walkable!
+  root.scale.set(1.7, 1.55, 1.7);
+
   function showUpTo(maxIdx) {
     const allLvls = [lvlParking, lvlLobby, lvlFloor1, lvlFloor2, lvlFloor3, lvlRoof, lvlCloud];
     allLvls.forEach((g, idx) => {
@@ -786,15 +775,15 @@ window.BuildHotelScene = function (THREE) {
     interactables,
     animated,
     floors: [
-      { id: 'all',  en: 'All 6 Levels',    es: '6 Niveles Completos', apply: () => showUpTo(99), cam: { pos: [12.5, 11.8, 16.2], target: [0, 4.6, 0.4] } },
-      { id: 'b1',   en: 'B1: Parking',     es: 'Sótano: Estacionam.', apply: () => showUpTo(0),  cam: { pos: [0.6, 3.8, 8.6],    target: [-0.2, -1.8, 0.4] } },
-      { id: 'gf',   en: 'GF: Lobby & Bar', es: 'P.B.: Lobby y Rest.', apply: () => showUpTo(1),  cam: { pos: [1.4, 7.4, 10.2],   target: [0.0, 0.6, 0.6] } },
-      { id: 'f1',   en: '1F: Acct & Rm119',es: '1.º: Contad. y Hab119',apply: () => showUpTo(2), cam: { pos: [2.2, 9.4, 9.8],    target: [0, 2.6, 0.2] } },
-      { id: 'f2',   en: '2F: Rooms',       es: '2.º: Habitaciones',   apply: () => showUpTo(3),  cam: { pos: [2.2, 11.4, 9.8],   target: [0, 4.7, 0.2] } },
-      { id: 'f3',   en: '3F: Rooms & Net', es: '3.º: Hab. y Red',     apply: () => showUpTo(4),  cam: { pos: [2.2, 13.4, 9.8],   target: [0, 6.9, 0.2] } },
-      { id: 'roof', en: 'Roof: Pergola/Net',es: 'Azotea: Pérgola/Red', apply: () => { showUpTo(99); [lvlParking,lvlLobby,lvlFloor1,lvlFloor2,lvlFloor3].forEach(l=>l.visible=false); }, cam: { pos: [2.5, 15.8, 9.2], target: [0.3, 9.4, 0.0] } }
+      { id: 'all',  en: 'All 6 Levels',    es: '6 Niveles Completos', apply: () => showUpTo(99), cam: { pos: [20.5, 18.2, 26.5], target: [0, 7.2, 0.6] } },
+      { id: 'b1',   en: 'B1: Parking',     es: 'Sótano: Estacionam.', apply: () => showUpTo(0),  cam: { pos: [1.0, 5.8, 14.5],   target: [-0.3, -2.8, 0.6] } },
+      { id: 'gf',   en: 'GF: Lobby & Bar', es: 'P.B.: Lobby y Rest.', apply: () => showUpTo(1),  cam: { pos: [2.2, 11.2, 16.8],  target: [0.0, 1.0, 1.0] } },
+      { id: 'f1',   en: '1F: Acct & Rm119',es: '1.º: Contad. y Hab119',apply: () => showUpTo(2), cam: { pos: [3.6, 14.5, 16.2],  target: [0, 4.0, 0.3] } },
+      { id: 'f2',   en: '2F: Rooms',       es: '2.º: Habitaciones',   apply: () => showUpTo(3),  cam: { pos: [3.6, 17.6, 16.2],  target: [0, 7.3, 0.3] } },
+      { id: 'f3',   en: '3F: Rooms & Net', es: '3.º: Hab. y Red',     apply: () => showUpTo(4),  cam: { pos: [3.6, 20.8, 16.2],  target: [0, 10.7, 0.3] } },
+      { id: 'roof', en: 'Roof: Pergola/Net',es: 'Azotea: Pérgola/Red', apply: () => { showUpTo(99); [lvlParking,lvlLobby,lvlFloor1,lvlFloor2,lvlFloor3].forEach(l=>l.visible=false); }, cam: { pos: [4.2, 24.5, 15.2], target: [0.5, 14.5, 0.0] } }
     ],
-    defaultCam: { pos: [12.5, 11.8, 16.2], target: [0, 4.6, 0.4] },
-    nsqkRoomCam: { pos: [-0.55, 1.65, 4.25], target: [-0.45, 1.35, 1.25] }
+    defaultCam: { pos: [20.5, 18.2, 26.5], target: [0, 7.2, 0.6] },
+    nsqkRoomCam: { pos: [-0.85, 2.35, 6.2], target: [-0.75, 2.15, 2.2] }
   };
 };

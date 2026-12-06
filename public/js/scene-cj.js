@@ -1,5 +1,6 @@
-// Realistic 1:1 Floorplan-Accurate 3D Scene: Carl's Jr. — Garza Sada Branch
-// Built directly from Team #11's architectural sketches + on-site photographs (Annexes 1.0–1.17)
+// Spacious, Walkable 1:1 Architectural 3D Scene: Carl's Jr. — Garza Sada Branch
+// Built from Team #11's floorplans + 27 Real On-Site Photos (Exterior Storefront, LA Dining Room, 5-Screen Counter, Terracotta Kitchen, Gray Stairs, Storage Racks & Wide SITE MDF)
+// Zero Christmas decorations per user specification; expanded 1.75x scale for roomy interior walkthroughs!
 window.BuildCarlsJrScene = function (THREE) {
   const root = new THREE.Group();
   const groundFloorGroup = new THREE.Group();
@@ -18,32 +19,31 @@ window.BuildCarlsJrScene = function (THREE) {
   };
 
   // =========================================================================
-  // PROCEDURAL REALISTIC TEXTURES (White Ceramic Tile, Gray Diamond-Plate Floor, Restaurant Floor, Screens, Signs)
+  // PROCEDURAL REALISTIC TEXTURES (100% Offline CanvasTextures)
   // =========================================================================
   function makeWhiteTileTex(repeatX, repeatY) {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#eaedf0';
+    g.fillStyle = '#eef1f4';
     g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = '#b6bcc4';
+    g.strokeStyle = '#c2c8d0';
     g.lineWidth = 3;
     for (let x = 0; x <= 256; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
     for (let y = 0; y <= 256; y += 85) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(repeatX || 4, repeatY || 2);
+    tex.repeat.set(repeatX || 6, repeatY || 3);
     return tex;
   }
 
   function makeDiamondPlateTex(repeatX, repeatY) {
-    // Matches "Suelo gris con textura" seen in Annex 1.0 & 1.1!
     const c = document.createElement('canvas');
     c.width = 128; c.height = 128;
     const g = c.getContext('2d');
-    g.fillStyle = '#5f6368';
+    g.fillStyle = '#5c6066';
     g.fillRect(0, 0, 128, 128);
-    g.strokeStyle = '#7d8288';
+    g.strokeStyle = '#7c8188';
     g.lineWidth = 3;
     for (let y = 16; y < 128; y += 32) {
       for (let x = 16; x < 128; x += 32) {
@@ -55,17 +55,17 @@ window.BuildCarlsJrScene = function (THREE) {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(repeatX || 8, repeatY || 6);
+    tex.repeat.set(repeatX || 12, repeatY || 9);
     return tex;
   }
 
-  function makeRestaurantTileTex() {
+  function makeDiningTileTex() {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#36302a';
+    g.fillStyle = '#48413a';
     g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = '#26211c';
+    g.strokeStyle = '#332d28';
     g.lineWidth = 2;
     for (let i = 0; i <= 256; i += 64) {
       g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
@@ -73,7 +73,26 @@ window.BuildCarlsJrScene = function (THREE) {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(10, 6);
+    tex.repeat.set(8, 7);
+    return tex;
+  }
+
+  function makeTerracottaTileTex() {
+    // Red terracotta quarry-tile kitchen floor seen in cj_kitchen_real.jpg & cj_stairs_real.jpg!
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#7c3626';
+    g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = '#4e2015';
+    g.lineWidth = 3;
+    for (let i = 0; i <= 256; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(7, 6);
     return tex;
   }
 
@@ -98,7 +117,9 @@ window.BuildCarlsJrScene = function (THREE) {
     c.width = 256; c.height = 96;
     const g = c.getContext('2d');
     g.fillStyle = bg; g.fillRect(0, 0, 256, 96);
-    g.strokeStyle = border; g.lineWidth = 6; g.strokeRect(5, 5, 246, 86);
+    if (border) {
+      g.strokeStyle = border; g.lineWidth = 6; g.strokeRect(5, 5, 246, 86);
+    }
     g.fillStyle = textColor || '#ffffff';
     g.textAlign = 'center';
     g.font = 'bold 34px Arial, sans-serif';
@@ -125,6 +146,45 @@ window.BuildCarlsJrScene = function (THREE) {
     return new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.28, roughness: 0.3 }));
   }
 
+  // Helper: Green Epoxy Wire Metro Rack ("anaqueles verdes" seen in cj_site_wide.jpg, cj_upstairs_lockers.jpg & cj_storage_racks.jpg!)
+  function makeMetroRack(w, h, d, addBoxes) {
+    const g = new THREE.Group();
+    const matGreen = new THREE.MeshStandardMaterial({ color: 0x2f6f5e, roughness: 0.45, metalness: 0.35 });
+    const matBox   = new THREE.MeshStandardMaterial({ color: 0xb0895a, roughness: 0.8 });
+    [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, h, 8), matGreen);
+      post.position.set(px, h / 2, pz);
+      g.add(post);
+    });
+    [0.18, h * 0.42, h * 0.72, h - 0.08].forEach((sy, idx) => {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(w, 0.035, d), matGreen);
+      shelf.position.y = sy;
+      g.add(shelf);
+      if (addBoxes && idx > 0 && idx < 3) {
+        const bx = new THREE.Mesh(new THREE.BoxGeometry(w * 0.42, 0.34, d * 0.72), matBox);
+        bx.position.set(-w * 0.18, sy + 0.19, 0);
+        g.add(bx);
+      }
+    });
+    return g;
+  }
+
+  // Helper: Black Mesh Rolling Office Chair (seen in cj_site_wide.jpg!)
+  function makeOfficeChair() {
+    const g = new THREE.Group();
+    const matBlk = new THREE.MeshStandardMaterial({ color: 0x181a20, roughness: 0.5 });
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.58), matBlk);
+    seat.position.y = 0.52;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.68, 0.06), matBlk);
+    back.position.set(0, 0.9, -0.26);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.48, 8), matBlk);
+    stem.position.y = 0.26;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 5), matBlk);
+    base.position.y = 0.04;
+    g.add(seat, back, stem, base);
+    return g;
+  }
+
   function tagGroup(grp, hotspotId) {
     grp.userData.hotspotId = hotspotId;
     grp.traverse(ch => { if (ch.isMesh) ch.userData.hotspotId = hotspotId; });
@@ -133,523 +193,586 @@ window.BuildCarlsJrScene = function (THREE) {
   }
 
   // Materials
-  const matRestFloor = new THREE.MeshStandardMaterial({ map: makeRestaurantTileTex(), roughness: 0.55 });
-  const matSiteFloor = new THREE.MeshStandardMaterial({ map: makeDiamondPlateTex(7, 5), roughness: 0.48, metalness: 0.35 });
-  const matWhiteTile = new THREE.MeshStandardMaterial({ map: makeWhiteTileTex(5, 2), roughness: 0.28, metalness: 0.05 });
-  const matExtWall   = new THREE.MeshStandardMaterial({ color: 0x242220, roughness: 0.78 });
-  const matCrimson   = new THREE.MeshStandardMaterial({ color: 0xd91e2b, roughness: 0.38 });
-  const matWoodBooth = new THREE.MeshStandardMaterial({ color: 0x6b442a, roughness: 0.6 });
-  const matBlackDesk = new THREE.MeshStandardMaterial({ color: 0x16171b, roughness: 0.42, metalness: 0.2 });
-  const matRackMetal = new THREE.MeshStandardMaterial({ color: 0x121418, roughness: 0.35, metalness: 0.75 });
-  const matSteel     = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.82 });
-  const matGlass     = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, roughness: 0.1 });
+  const matDiningFloor = new THREE.MeshStandardMaterial({ map: makeDiningTileTex(), roughness: 0.52 });
+  const matKitchenFloor= new THREE.MeshStandardMaterial({ map: makeTerracottaTileTex(), roughness: 0.58 });
+  const matSiteFloor   = new THREE.MeshStandardMaterial({ map: makeDiamondPlateTex(14, 10), roughness: 0.48, metalness: 0.32 });
+  const matWhiteTile   = new THREE.MeshStandardMaterial({ map: makeWhiteTileTex(7, 3), roughness: 0.26, metalness: 0.05 });
+  const matExtBlack    = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.72 });
+  const matCrimson     = new THREE.MeshStandardMaterial({ color: 0xd91e2b, roughness: 0.38 });
+  const matLightWood   = new THREE.MeshStandardMaterial({ color: 0xc59b6d, roughness: 0.55 });
+  const matCounterWood = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.5 });
+  const matBlackDesk   = new THREE.MeshStandardMaterial({ color: 0x16171b, roughness: 0.4, metalness: 0.2 });
+  const matRackMetal   = new THREE.MeshStandardMaterial({ color: 0x121418, roughness: 0.35, metalness: 0.75 });
+  const matSteel       = new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.26, metalness: 0.8 });
+  const matGlass       = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.28, roughness: 0.1 });
+  const matYellowFrame = new THREE.MeshBasicMaterial({ color: 0xfec521 });
 
   // =========================================================================
-  // PART A — GROUND FLOOR (Exact Match to Sketch #2: Rectangular Restaurant)
-  // Layout X: -7.0 (Left Double Glass Door) -> -1.2 (Counter/Registers) -> +5.5 (Kitchen) + Stairs Alcove at Bottom-Right (+4.2..+6.2, Z: +2.6..+4.5)
+  // PART A — SPACIOUS GROUND FLOOR (22.4 x 11.2 units · Ceiling y = 4.6)
+  //   Left X: -11.4 (Storefront Glass & Carl's Jr. Sign) -> Dining Room (-11.0..-2.2)
+  //   Center X: -1.6 (Wood/White Counter + ORDER HERE + 5 Menu Screens)
+  //   Right X: -0.6..+10.6 (Terracotta-Tile Kitchen + Charbroiler + 3 Isles + KDS)
+  //   Bottom-Right Alcove (X: +7.2..+10.8, Z: +5.2..+8.6): Gray Diamond-Plate Stairs
   // =========================================================================
-  const gfSlab = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.26, 6.2), matRestFloor);
-  gfSlab.position.set(-0.4, -0.13, 0);
-  gfSlab.receiveShadow = true;
-  groundFloorGroup.add(gfSlab);
+  const diningSlab = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.28, 10.8), matDiningFloor);
+  diningSlab.position.set(-6.2, -0.14, 0);
+  const kitchenSlab = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.28, 10.8), matKitchenFloor);
+  kitchenSlab.position.set(4.8, -0.14, 0);
+  const stairsAlcoveSlab = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.28, 3.8), matKitchenFloor);
+  stairsAlcoveSlab.position.set(8.5, -0.14, 7.2);
+  groundFloorGroup.add(diningSlab, kitchenSlab, stairsAlcoveSlab);
 
-  // Stairs alcove slab at bottom-right (matching Sketch #2!)
-  const stairsAlcoveSlab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, 2.4), matRestFloor);
-  stairsAlcoveSlab.position.set(4.9, -0.13, 4.1);
-  groundFloorGroup.add(stairsAlcoveSlab);
+  // Back Wall (Z = -5.3) with California Palm Mural & Illuminated Yellow "LA" Sign (cj_dining_la.jpg!)
+  const gfBackWallDining = new THREE.Mesh(new THREE.BoxGeometry(10.4, 4.5, 0.22), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 }));
+  gfBackWallDining.position.set(-6.2, 2.25, -5.3);
+  const gfWainscot = new THREE.Mesh(new THREE.BoxGeometry(10.3, 1.25, 0.25), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+  gfWainscot.position.set(-6.2, 0.65, -5.28);
+  const laSign = new THREE.Mesh(
+    new THREE.BoxGeometry(1.15, 1.45, 0.08),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#18181b', '#fec521', 'LA', 'EST. 1941', '#fec521') })
+  );
+  laSign.position.set(-6.0, 2.75, -5.15);
+  [-8.6, -7.4, -4.5, -3.3].forEach((px, i) => {
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.8 + (i % 2) * 0.4, 0.04), matExtBlack);
+    trunk.position.set(px, 1.9, -5.16);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 7), matExtBlack);
+    crown.rotation.x = Math.PI / 2;
+    crown.position.set(px, 2.9 + (i % 2) * 0.35, -5.15);
+    groundFloorGroup.add(trunk, crown);
+  });
 
-  // Back wall (Z = -3.0) & Right wall (X = +6.1) & Left wall with Double Glass Entrance (X = -6.9)
-  const gfBackWall = new THREE.Mesh(new THREE.BoxGeometry(13.2, 3.2, 0.2), matExtWall);
-  gfBackWall.position.set(-0.4, 1.6, -3.0);
-  groundFloorGroup.add(gfBackWall);
+  const gfBackWallKitchen = new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.5, 0.22), matWhiteTile);
+  gfBackWallKitchen.position.set(4.8, 2.25, -5.3);
+  const gfRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.5, 14.5), matWhiteTile);
+  gfRightWall.position.set(10.5, 2.25, 1.85);
+  groundFloorGroup.add(gfBackWallDining, gfWainscot, laSign, gfBackWallKitchen, gfRightWall);
 
-  const gfRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 8.4), matExtWall);
-  gfRightWall.position.set(6.1, 1.6, 1.1);
-  groundFloorGroup.add(gfRightWall);
+  // Left Storefront Facade: Black Fascia + Glowing "Carl's Jr." Sign + Yellow Star + Glass Wall & 4 Round Icons (cj_facade_night.jpg!)
+  const fasciaHeader = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.35, 10.8), matExtBlack);
+  fasciaHeader.position.set(-11.35, 3.85, 0);
+  const cjFacadeSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 1.05, 5.2),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#111115', '#d91e2b', "Carl's Jr.", 'CHARBROILED BURGERS', '#ffffff') })
+  );
+  cjFacadeSign.position.set(-11.54, 3.85, 0.3);
+  const facadeStar = makeStarShapeMesh(0.62, 0.12, 0xfec521);
+  facadeStar.rotation.y = -Math.PI / 2;
+  facadeStar.position.set(-11.52, 3.85, -2.8);
+  const storeGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.15, 4.2), matGlass);
+  storeGlassL.position.set(-11.35, 1.58, -3.2);
+  const storeGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.15, 4.2), matGlass);
+  storeGlassR.position.set(-11.35, 1.58, 3.2);
+  const dblDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.9, 1.1), matGlass);
+  dblDoorL.position.set(-11.35, 1.45, -0.56);
+  const dblDoorR = dblDoorL.clone();
+  dblDoorR.position.set(-11.35, 1.45, 0.56);
+  [-3.8, -2.2, 2.2, 3.8].forEach(iz => {
+    const iconDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xd4d4d8 }));
+    iconDisc.rotation.z = Math.PI / 2;
+    iconDisc.position.set(-11.38, 2.65, iz);
+    groundFloorGroup.add(iconDisc);
+  });
+  groundFloorGroup.add(fasciaHeader, cjFacadeSign, facadeStar, storeGlassL, storeGlassR, dblDoorL, dblDoorR);
 
-  // Left Wall + "Doble puerta de cristal" (Sketch #2 left side!)
-  const gfLeftWallTop = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 1.9), matExtWall);
-  gfLeftWallTop.position.set(-6.9, 1.6, -2.05);
-  const gfLeftWallBot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 1.9), matExtWall);
-  gfLeftWallBot.position.set(-6.9, 1.6, 2.05);
-  const glassDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 1.15), matGlass);
-  glassDoorL.position.set(-6.9, 1.25, -0.58);
-  const glassDoorR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 1.15), matGlass);
-  glassDoorR.position.set(-6.9, 1.25, 0.58);
-  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.65, 2.4), matCrimson);
-  doorHeader.position.set(-6.9, 2.85, 0);
-  groundFloorGroup.add(gfLeftWallTop, gfLeftWallBot, glassDoorL, glassDoorR, doorHeader);
-
-  // Dining Area: Two long parallel banks of "Mesas" flanking central walkway (X: -6.2 to -1.8)
-  [-2.0, 2.0].forEach(rowZ => {
-    for (let mx = -5.8; mx <= -2.3; mx += 1.15) {
-      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 1.15), matWoodBooth);
-      tableTop.position.set(mx, 0.74, rowZ);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.72, 10), matBlackDesk);
-      ped.position.set(mx, 0.36, rowZ);
-      // Red/charcoal booth benches on each side of table
-      const bench1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 1.15), matCrimson);
-      bench1.position.set(mx - 0.44, 0.41, rowZ);
-      const bench2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 1.15), matBlackDesk);
-      bench2.position.set(mx + 0.44, 0.41, rowZ);
+  // Dining Room Booths, Light-Wood Tables, White Stools & Suspended Yellow Geometric LED Frames (cj_dining_la.jpg — zero garlands!)
+  [-3.3, 3.3].forEach(rowZ => {
+    for (let mx = -9.4; mx <= -3.8; mx += 1.85) {
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.07, 1.75), matLightWood);
+      tableTop.position.set(mx, 0.78, rowZ);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.76, 10), matBlackDesk);
+      ped.position.set(mx, 0.38, rowZ);
+      const bench1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.75), matLightWood);
+      bench1.position.set(mx - 0.68, 0.48, rowZ);
+      const bench2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.75), new THREE.MeshStandardMaterial({ color: 0x3f3f46 }));
+      bench2.position.set(mx + 0.68, 0.48, rowZ);
       groundFloorGroup.add(tableTop, ped, bench1, bench2);
     }
   });
+  [[-8.2, 0], [-4.8, 0]].forEach(([fx, fz]) => {
+    const frameRing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 2.4), matYellowFrame);
+    frameRing.position.set(fx, 4.15, fz);
+    const frameVoid = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 2.2), new THREE.MeshBasicMaterial({ color: 0x0b0b0e }));
+    frameVoid.position.set(fx, 4.15, fz);
+    groundFloorGroup.add(frameRing);
+  });
 
-  // Ground Floor HPE Aruba Instant On AP on Dining Ceiling (with pulsing Wi-Fi rings!)
+  // Ground Floor HPE Aruba Instant On AP on Dining Ceiling
   const arubaGrp = new THREE.Group();
-  arubaGrp.position.set(-3.8, 3.08, 0);
-  const apBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  const apLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-  apLed.position.y = -0.04;
+  arubaGrp.position.set(-6.4, 4.35, 0);
+  const apBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.07, 20), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  const apLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  apLed.position.y = -0.05;
   arubaGrp.add(apBody, apLed);
   [1, 2, 3].forEach(r => {
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.38 * r, 0.38 * r + 0.045, 32),
+      new THREE.RingGeometry(0.55 * r, 0.55 * r + 0.06, 32),
       new THREE.MeshBasicMaterial({ color: 0xfec521, side: THREE.DoubleSide, transparent: true, opacity: 0.42 / r })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = -0.06 * r;
+    ring.position.y = -0.08 * r;
     arubaGrp.add(ring);
     animated.wifiRings.push(ring);
   });
   tagGroup(arubaGrp, 'cj_aruba_ap');
   groundFloorGroup.add(arubaGrp);
 
-  // Transverse "Mostrador / Cajas reg." + "pantallas" + 3-Isle "Cocina" + Steren Biometric (Sketch #2!)
+  // =========================================================================
+  // COUNTER ("ORDER HERE" + 3 PAR PixelPoint POS + 5 Digital Menu Screens) & TERRACOTTA KITCHEN (cj_counter_menus.jpg & cj_kitchen_real.jpg!)
+  // =========================================================================
   const posKdsGrp = new THREE.Group();
 
-  // Transverse Counter spanning Z: -2.8 to +1.8 at X = -0.9 (alternating wood & gray register bays!)
-  const mainCounter = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.96, 4.6), matWoodBooth);
-  mainCounter.position.set(-0.9, 0.48, -0.5);
-  posKdsGrp.add(mainCounter);
+  // Wood-Grain Counter with White Top & "ORDER HERE" Neon Header (zero tinsel!)
+  const counterBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.02, 7.6), matCounterWood);
+  counterBase.position.set(-1.5, 0.51, -0.6);
+  const counterWhiteTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 7.7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+  counterWhiteTop.position.set(-1.5, 1.06, -0.6);
+  const orderHereSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.58, 3.2),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#18181b', '#fec521', 'ORDER HERE', 'TAKE AWAY', '#ffffff') })
+  );
+  orderHereSign.position.set(-1.6, 3.95, -0.6);
+  posKdsGrp.add(counterBase, counterWhiteTop, orderHereSign);
 
-  [-1.9, -0.5, 0.9].forEach((cz, idx) => {
-    const grayBay = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.72), matSteel);
-    grayBay.position.set(-0.9, 0.98, cz);
+  // 3 Touchscreen PAR PixelPoint POS Registers
+  [-2.8, -0.6, 1.6].forEach((cz, idx) => {
+    const posStand = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.36), matSteel);
+    posStand.position.set(-1.5, 1.2, cz);
     const posMon = new THREE.Mesh(
-      new THREE.BoxGeometry(0.06, 0.36, 0.46),
-      new THREE.MeshBasicMaterial({ map: makeScreenTex('#1a1215', '#d91e2b', 'VIVA CONNECT POS #' + (idx + 1), ['Famous Star Combo $189', 'Western Bacon     $229', '> Send to Kitchen KDS', 'Cat6 PoE: 1000M UP']) })
+      new THREE.BoxGeometry(0.06, 0.48, 0.62),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex('#14141c', '#2563eb', 'PAR PIXELPOINT POS #' + (idx + 1), ['Famous Star Combo $189', 'Western Bacon     $229', '> Send to Kitchen KDS', 'Cat6 LAN: 1000M UP']) })
     );
-    posMon.position.set(-0.95, 1.24, cz);
-    posMon.rotation.z = 0.22;
-    posKdsGrp.add(grayBay, posMon);
+    posMon.position.set(-1.56, 1.48, cz);
+    posMon.rotation.z = 0.2;
+    posKdsGrp.add(posStand, posMon);
   });
 
-  // Overhead "pantallas" row right behind Counter at X = +0.15 (HDMI Simplex Digital Menu Boards!)
-  [-1.6, 0.2].forEach((mz, idx) => {
-    const menuScreen = new THREE.Mesh(
-      new THREE.BoxGeometry(0.08, 0.62, 1.65),
-      new THREE.MeshBasicMaterial({ map: makeScreenTex('#111111', '#fec521', 'DIGITAL MENU · HDMI SIMPLEX #' + (idx + 1), ['★ FAMOUS STAR  ★ DOUBLE WESTERN', '★ HAND-BREADED CHICKEN TENDERS', '1080p Unidirectional HDMI Extender']) })
+  // 5 Flush Digital Menu Boards above Kitchen Pass-Through (exact match to cj_counter_menus.jpg!)
+  [-3.0, -1.8, -0.6, 0.6, 1.8].forEach((mz, idx) => {
+    const menuBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 1.15, 1.08),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex('#f8fafc', '#d91e2b', 'MENU #' + (idx + 1), ['★ FAMOUS STAR', '★ CARL\'S PACKS $349', '★ CHICKEN TENDERS', 'HDMI Simplex Extender']) })
     );
-    menuScreen.position.set(0.15, 2.38, mz);
-    posKdsGrp.add(menuScreen);
+    menuBoard.position.set(0.25, 3.25, mz);
+    posKdsGrp.add(menuBoard);
   });
 
-  // 3 Parallel Stainless-Steel "Cocina" Islands (X: +1.6 to +5.2, matching Sketch #2's 3 black bars!)
-  [-2.35, -0.35, 2.25].forEach((kz, idx) => {
-    const kLen = idx === 2 ? 2.6 : 3.6;
-    const kX = idx === 2 ? 2.6 : 3.3;
-    const island = new THREE.Mesh(new THREE.BoxGeometry(kLen, 0.92, 0.78), matSteel);
-    island.position.set(kX, 0.46, kz);
+  // 3 Wide Stainless-Steel Kitchen Islands + Charbroiler Hood + Dual Fryers + Hanging KDS Screens (cj_kitchen_real.jpg!)
+  [-3.3, -0.4, 2.8].forEach((kz, idx) => {
+    const kLen = idx === 2 ? 4.8 : 6.8;
+    const kX = idx === 2 ? 3.8 : 5.2;
+    const island = new THREE.Mesh(new THREE.BoxGeometry(kLen, 0.96, 1.15), matSteel);
+    island.position.set(kX, 0.48, kz);
     posKdsGrp.add(island);
   });
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.25, 1.6), matSteel);
+  hood.position.set(3.4, 3.25, -3.3);
+  const reachInFridge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.35, 1.3), matSteel);
+  reachInFridge.position.set(9.2, 1.18, -2.4);
+  const doubleSink = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.92, 0.85), matSteel);
+  doubleSink.position.set(6.2, 0.46, 4.7);
+  posKdsGrp.add(hood, reachInFridge, doubleSink);
 
-  // Pixel Point Kitchen Order KDS Screens above Kitchen Line
-  [2.1, 3.9].forEach((kx, idx) => {
+  [2.6, 5.6, 7.8].forEach((kx, idx) => {
     const kds = new THREE.Mesh(
-      new THREE.BoxGeometry(0.68, 0.42, 0.06),
-      new THREE.MeshBasicMaterial({ map: makeScreenTex('#071a12', '#16a34a', 'PIXEL POINT KDS #' + (idx + 1), ['ORDER #412 - 00:38s', '2x Western Bacon', '1x CrissCut Fries', '> STATUS: ON GRILL']) })
+      new THREE.BoxGeometry(0.86, 0.54, 0.06),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex('#071a12', '#16a34a', 'CARL\'S JR. KDS #' + (idx + 1), ['ORDER #1025 - 00:38s', '1x Famous Star', '1x Large Fries', '> PREPARING']) })
     );
-    kds.position.set(kx, 1.82, -0.35);
+    kds.position.set(kx, 2.35, -0.4);
     posKdsGrp.add(kds);
   });
 
-  // Steren Biometric Fingerprint Clock near Staff/Stairs Entrance
-  const bioClock = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.08), matBlackDesk);
-  bioClock.position.set(3.45, 1.45, 2.9);
-  const bioPad = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.09), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-  bioPad.position.set(3.45, 1.38, 2.91);
+  // Steren Biometric Clock near Kitchen/Stairs
+  const bioClock = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.08), matBlackDesk);
+  bioClock.position.set(0.35, 1.65, 3.6);
+  const bioPad = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  bioPad.position.set(0.35, 1.56, 3.62);
   posKdsGrp.add(bioClock, bioPad);
 
   tagGroup(posKdsGrp, 'cj_pos_kds');
   groundFloorGroup.add(posKdsGrp);
 
-  // U-Shaped Stairs in Bottom-Right Alcove + Corner "Sensor" (Sketch #2!)
+  // Wide Gray Diamond-Plate Steel Staircase + White Handrail + Corner Sensor (cj_stairs_real.jpg!)
   const stairsGrp = new THREE.Group();
-  for (let s = 0; s < 6; s++) {
-    const step1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.24, 0.32), new THREE.MeshStandardMaterial({ color: 0x4b5563 }));
-    step1.position.set(4.25, 0.15 + s * 0.26, 3.15 + s * 0.3);
-    const step2 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.24, 0.32), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-    step2.position.set(5.45, 1.85 + s * 0.26, 4.65 - s * 0.3);
+  for (let s = 0; s < 8; s++) {
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.28, 0.42), matSiteFloor);
+    step1.position.set(7.65, 0.16 + s * 0.31, 5.4 + s * 0.4);
+    const step2 = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.28, 0.42), matSiteFloor);
+    step2.position.set(9.45, 2.75 + s * 0.31, 8.2 - s * 0.4);
     stairsGrp.add(step1, step2);
   }
-  const landing = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.2, 0.75), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-  landing.position.set(4.85, 1.72, 4.95);
-  stairsGrp.add(landing);
-
-  // Corner Motion Sensor in stairwell ("Sensor" in Sketch #2!)
-  const stairSensor = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xef4444, emissiveIntensity: 0.4 }));
-  stairSensor.position.set(5.85, 2.45, 5.1);
-  stairsGrp.add(stairSensor);
+  const landing = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 1.15), matSiteFloor);
+  landing.position.set(8.55, 2.62, 8.65);
+  const whiteRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.95, 3.4), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
+  whiteRail.position.set(6.8, 1.55, 6.8);
+  whiteRail.rotation.x = -0.62;
+  const stairSensor = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xef4444, emissiveIntensity: 0.4 }));
+  stairSensor.position.set(10.1, 3.65, 8.85);
+  stairsGrp.add(landing, whiteRail, stairSensor);
   groundFloorGroup.add(stairsGrp);
 
   // =========================================================================
-  // PART B — UPPER FLOOR (1:1 Exact Match to Sketch #1 + Annex Photos!)
-  //   Top Room (Z: -3.2 to +0.2, X: -1.8 to +5.8): LOCKED SITE
-  //     - White Ceramic Tile Walls + Textured Gray Diamond-Plate Floor ("Suelo gris con textura")
-  //     - Top-Left/Center: Black Desk with Router, Telefono, 2 Pantallas + Teclado + Mouse, and 3rd CCTV Pantalla on PC tower + White Printer!
-  //     - Top-Right: 2-Post Black Rack (5 vertical server blades, Grandstream 48p, Patch Panel 48p, blue/white lower boxes, UPS) + curved rear Cables + White Circular Floor Fan ("Ventilador") + Gray Safe/Lockers ("Casilleros")!
-  //     - Bottom Wall of SITE: Corner Camera (left) + Long Shelf ("Estante") + Gray Lockers ("Casilleros") + Black-Framed Glass Door ("Una puerta") + Blue "SITE" Sign ("Letrero Azul SITE") + Red Fire Extinguisher + Perimeter Camera!
-  //   Bottom-Left Room (Z: +1.6 to +4.6, X: -1.8 to +1.2): ELECTRICAL ROOM ("Tierra Física" + "Regulador")
-  //   Between Electrical Room & Stairs (X: +1.4 to +3.6, Z: +3.2 to +4.6): "Estante" + Iconic Yellow "Figura Estrella" ⭐!
+  // PART B — SPACIOUS UPPER FLOOR (y = 5.2 · Roomy 11.8 x 6.8 SITE Interior!)
+  //   Matches cj_site_wide.jpg, cj_upstairs_lockers.jpg, cj_storage_racks.jpg & Sketch #1!
   // =========================================================================
-  upperFloorGroup.position.y = 3.35;
+  upperFloorGroup.position.y = 5.2;
 
-  // Upper Hallway & SITE Textured Gray Diamond-Plate Floor ("Suelo gris con textura")
-  const ufSiteSlab = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.22, 5.2), matSiteFloor);
-  ufSiteSlab.position.set(2.1, -0.11, -0.6);
-  ufSiteSlab.receiveShadow = true;
-  upperFloorGroup.add(ufSiteSlab);
+  // Wide Upper Floor Diamond-Plate Slabs
+  const ufMainSlab = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.26, 13.8), matSiteFloor);
+  ufMainSlab.position.set(2.6, -0.13, 1.4);
+  upperFloorGroup.add(ufMainSlab);
 
-  const ufElecSlab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.22, 3.4), matSiteFloor);
-  ufElecSlab.position.set(0.9, -0.11, 3.4);
-  upperFloorGroup.add(ufElecSlab);
-
-  // White Ceramic Tiled Walls of the SITE (Annexes 1.0, 1.1, 1.7!)
-  const siteBackWall = new THREE.Mesh(new THREE.BoxGeometry(8.0, 2.75, 0.18), matWhiteTile);
-  siteBackWall.position.set(2.1, 1.375, -3.1);
-  const siteLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, 3.6), matWhiteTile);
-  siteLeftWall.position.set(-1.85, 1.375, -1.3);
-  const siteRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, 3.6), matWhiteTile);
-  siteRightWall.position.set(6.05, 1.375, -1.3);
-  // Front wall of SITE (Z = +0.45) with doorway opening at X = +3.55..+4.45
-  const siteFrontWallL = new THREE.Mesh(new THREE.BoxGeometry(5.3, 2.75, 0.18), matWhiteTile);
-  siteFrontWallL.position.set(0.8, 1.375, 0.45);
-  const siteFrontWallR = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.75, 0.18), matWhiteTile);
-  siteFrontWallR.position.set(5.3, 1.375, 0.45);
+  // --- SPACIOUS LOCKED SITE ROOM (X: -2.2..+9.6, Z: -5.2..+1.4 -> 11.8 wide x 6.6 deep x 3.6 tall!) ---
+  const siteBackWall = new THREE.Mesh(new THREE.BoxGeometry(11.8, 3.6, 0.22), matWhiteTile);
+  siteBackWall.position.set(3.7, 1.8, -5.2);
+  const siteLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.6, 6.6), matWhiteTile);
+  siteLeftWall.position.set(-2.2, 1.8, -1.9);
+  const siteRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.6, 6.6), matWhiteTile);
+  siteRightWall.position.set(9.6, 1.8, -1.9);
+  // Front wall of SITE (Z = +1.4) with wide doorway at X = +5.8..+7.3
+  const siteFrontWallL = new THREE.Mesh(new THREE.BoxGeometry(8.0, 3.6, 0.22), matWhiteTile);
+  siteFrontWallL.position.set(1.8, 1.8, 1.4);
+  const siteFrontWallR = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.6, 0.22), matWhiteTile);
+  siteFrontWallR.position.set(8.45, 1.8, 1.4);
   upperFloorGroup.add(siteBackWall, siteLeftWall, siteRightWall, siteFrontWallL, siteFrontWallR);
 
-  // Open Black-Framed Glass SITE Door ("Una puerta" in Sketch #1 & Annex 1.0!)
-  const siteDoorFrame = new THREE.Group();
-  siteDoorFrame.position.set(4.42, 1.1, 0.48);
-  siteDoorFrame.rotation.y = -0.95; // Slightly swung open just like Annex 1.0 photo!
-  const doorBorder = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.15, 0.06), matRackMetal);
-  const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(0.74, 1.85, 0.08), matGlass);
-  siteDoorFrame.add(doorBorder, doorGlass);
-  upperFloorGroup.add(siteDoorFrame);
-
-  // Iconic Blue "SITE" Sign above doorway ("Letrero Azul (SITE)" in Sketch #1 & Annex 1.0!)
-  const blueSiteSign = new THREE.Mesh(
-    new THREE.BoxGeometry(0.86, 0.34, 0.05),
-    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#1d4ed8', '#ffffff', 'SITE', '', '#ffffff') })
-  );
-  blueSiteSign.position.set(4.0, 2.42, 0.56);
-  upperFloorGroup.add(blueSiteSign);
-
-  // Red Fire Extinguisher mounted just inside the SITE entrance (seen in Annex 1.0!)
-  const extCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.46, 14), matCrimson);
-  extCyl.position.set(3.25, 1.15, 0.31);
-  upperFloorGroup.add(extCyl);
-
-  // Bottom wall inside SITE: Long "Estante" + Gray "Casilleros" (Sketch #1!)
-  const siteShelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.95, 0.42), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-  siteShelf.position.set(0.2, 0.48, 0.18);
-  const siteLocker1 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.35, 0.48), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 }));
-  siteLocker1.position.set(2.35, 0.68, 0.15);
-  upperFloorGroup.add(siteShelf, siteLocker1);
-
-  // =========================================================================
-  // B1. SITE DESK: Router + Telefono + 2 Pantallas + Teclado/Mouse + 3rd CCTV Pantalla + White Printer (Sketch #1 + Annex 1.7!)
-  // =========================================================================
-  const deskGrp = new THREE.Group();
-  deskGrp.position.set(0.45, 0, -2.35);
-
-  // Main black desk + right extension module for 3rd screen
-  const mainDeskTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.95), matBlackDesk);
-  mainDeskTop.position.set(-0.2, 0.78, 0);
-  const extDeskTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 1.05), matBlackDesk);
-  extDeskTop.position.set(1.9, 0.78, 0.05);
-  deskGrp.add(mainDeskTop, extDeskTop);
-
-  [[-1.7, -0.4], [1.3, -0.4], [-1.7, 0.4], [2.3, 0.45]].forEach(([lx, lz]) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.08), matBlackDesk);
-    leg.position.set(lx, 0.39, lz);
-    deskGrp.add(leg);
+  // Bright Overhead Square LED Ceiling Panels (open floating grid so cutaway view stays clear, yet looks authentic from inside 360°!)
+  [[0.8, -2.2], [4.2, -2.2], [7.2, -2.2]].forEach(([lx, lz]) => {
+    const ledPanel = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.04, 1.35), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+    ledPanel.position.set(lx, 3.55, lz);
+    upperFloorGroup.add(ledPanel);
   });
 
-  // Small "Router" & "Telefono" on far-left of desk (Sketch #1!)
-  const deskRouter = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.2), matRackMetal);
-  deskRouter.position.set(-1.45, 0.86, -0.25);
-  const deskPhone = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.22), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
-  deskPhone.position.set(-1.45, 0.86, 0.18);
-  deskGrp.add(deskRouter, deskPhone);
-
-  // 2 Side-by-Side "Pantallas" + "Teclado" + "mouse" (Sketch #1 & Annex 1.7!)
-  const mon1 = new THREE.Mesh(
-    new THREE.BoxGeometry(0.72, 0.46, 0.04),
-    new THREE.MeshBasicMaterial({ map: makeScreenTex('#fdf2f8', '#eab308', 'SHIFT & INVENTORY LOG', ['Schedule / Branch Ops', 'Profile: Read-Only / Adm', 'Folder Quota: Unlimited', '> Annex 1.7 Left Screen']) })
+  // Open Black-Framed Glass SITE Door + Blue "SITE" Sign + Red Fire Extinguisher
+  const siteDoorFrame = new THREE.Group();
+  siteDoorFrame.position.set(7.25, 1.35, 1.45);
+  siteDoorFrame.rotation.y = -0.95;
+  const doorBorder = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.7, 0.07), matRackMetal);
+  const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.35, 0.09), matGlass);
+  siteDoorFrame.add(doorBorder, doorGlass);
+  const blueSiteSign = new THREE.Mesh(
+    new THREE.BoxGeometry(1.15, 0.44, 0.06),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#1d4ed8', '#ffffff', 'SITE', '', '#ffffff') })
   );
-  mon1.position.set(-0.62, 1.12, -0.22);
+  blueSiteSign.position.set(6.55, 3.05, 1.56);
+  const extCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.58, 14), matCrimson);
+  extCyl.position.set(5.35, 1.35, 1.22);
+  upperFloorGroup.add(siteDoorFrame, blueSiteSign, extCyl);
+
+  // Inside SITE Left & Front Walls: Green Wire Metro Racks + Gray Lockers (cj_site_wide.jpg!)
+  const siteLeftMetro = makeMetroRack(0.85, 2.15, 2.4, true);
+  siteLeftMetro.position.set(-1.55, 0, -2.2);
+  const siteFrontMetro = makeMetroRack(3.2, 1.85, 0.75, true);
+  siteFrontMetro.position.set(0.6, 0, 0.85);
+  const siteLocker1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.95, 0.65), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4 }));
+  siteLocker1.position.set(3.6, 0.98, 0.92);
+  upperFloorGroup.add(siteLeftMetro, siteFrontMetro, siteLocker1);
+
+  // Outside SITE Landing & Dry Storage Alley: Black 2-Column Staff Lockers + Green Metro Racks + White "BOTIQUÍN" Box (cj_upstairs_lockers.jpg & cj_storage_racks.jpg!)
+  const blackStaffLockers = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.15, 0.65), matBlackDesk);
+  blackStaffLockers.position.set(8.35, 1.08, 3.8);
+  const landingMetro = makeMetroRack(1.55, 2.1, 0.68, true);
+  landingMetro.position.set(6.55, 0, 3.8);
+  const dryStorageMetro1 = makeMetroRack(3.4, 2.1, 0.75, true);
+  dryStorageMetro1.position.set(-2.9, 0, 3.2);
+  const botiquinBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.56, 0.18),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#ffffff', '#16a34a', '+', 'BOTIQUÍN', '#dc2626') })
+  );
+  botiquinBox.position.set(-4.65, 1.85, 2.2);
+  upperFloorGroup.add(blackStaffLockers, landingMetro, dryStorageMetro1, botiquinBox);
+
+  // =========================================================================
+  // B1. WIDE SITE EXECUTIVE DESK + 2 ROLLING CHAIRS + 4 FRAMED CERTIFICATES + WALL QUOTE (cj_site_wide.jpg!)
+  // =========================================================================
+  const deskGrp = new THREE.Group();
+  deskGrp.position.set(2.15, 0, -4.15);
+
+  // Long Black Executive Desk with Drawer Pedestals (exact match to cj_site_wide.jpg!)
+  const mainDeskTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.09, 1.25), matBlackDesk);
+  mainDeskTop.position.set(0, 0.88, 0);
+  const leftPedestal = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.86, 1.15), matBlackDesk);
+  leftPedestal.position.set(-2.15, 0.43, 0);
+  const rightPedestal = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.86, 1.15), matBlackDesk);
+  rightPedestal.position.set(2.05, 0.43, 0);
+  deskGrp.add(mainDeskTop, leftPedestal, rightPedestal);
+
+  // 2 Black Mesh Rolling Office Chairs in front of Desk (cj_site_wide.jpg!)
+  const chair1 = makeOfficeChair();
+  chair1.position.set(-1.35, 0, 1.25);
+  chair1.rotation.y = 0.35;
+  const chair2 = makeOfficeChair();
+  chair2.position.set(0.45, 0, 1.18);
+  chair2.rotation.y = -0.2;
+  deskGrp.add(chair1, chair2);
+
+  // Cash Box, Router & White Phone on Left of Desk
+  const cashBox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.18, 0.42), matRackMetal);
+  cashBox.position.set(-1.85, 1.02, 0.15);
+  const deskPhone = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.26), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  deskPhone.position.set(-1.25, 0.98, -0.18);
+  deskGrp.add(cashBox, deskPhone);
+
+  // 2 Side-by-Side Admin Monitors + Keyboards/Mice
+  const mon1 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.58, 0.05),
+    new THREE.MeshBasicMaterial({ map: makeScreenTex('#fdf2f8', '#eab308', 'SHIFT & INVENTORY LOG', ['Schedule / Branch Ops', 'Profile: Read-Only / Adm', 'Folder Quota: Unlimited', '> Live SITE Workstation']) })
+  );
+  mon1.position.set(-0.55, 1.32, -0.25);
   const mon2 = new THREE.Mesh(
-    new THREE.BoxGeometry(0.76, 0.48, 0.04),
+    new THREE.BoxGeometry(0.96, 0.60, 0.05),
     new THREE.MeshBasicMaterial({ map: makeScreenTex('#0c192c', '#2563eb', 'WIN 11 · SSH & RUSTDESK', ['> DNS: 8.8.8.8 (Google)', '> ssh admin@gs-sw01', '> nbtstat -n (Task 1)', '> Click for Live CLI!']) })
   );
-  mon2.position.set(0.26, 1.13, -0.22);
+  mon2.position.set(0.55, 1.33, -0.25);
   deskGrp.add(mon1, mon2);
 
-  [-0.62, 0.26].forEach(kx => {
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.16), matRackMetal);
-    kb.position.set(kx, 0.835, 0.14);
-    const ms = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.12), matRackMetal);
-    ms.position.set(kx + 0.32, 0.835, 0.14);
+  [-0.55, 0.55].forEach(kx => {
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.2), matRackMetal);
+    kb.position.set(kx, 0.94, 0.22);
+    const ms = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.14), matRackMetal);
+    ms.position.set(kx + 0.38, 0.94, 0.22);
     deskGrp.add(kb, ms);
   });
 
-  // White Printer + Closed Silver Laptop with Tiny Yellow Star on Desk (exact match to Annex 1.7!)
-  const whitePrinter = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.36), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-  whitePrinter.position.set(1.05, 0.94, -0.15);
-  const silverLaptop = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.025, 0.26), matSteel);
-  silverLaptop.position.set(1.05, 0.835, 0.26);
-  deskGrp.add(whitePrinter, silverLaptop);
-
-  // Right Module: Black PC Tower + 3rd Angled "pantalla" showing 9-Camera Hikvision CCTV Grid (Annex 1.1 & 1.7!)
-  const pcTower = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, 0.46), matRackMetal);
-  pcTower.position.set(1.9, 1.06, -0.05);
+  // White Printer + Acteck Black PC Tower + Angled 3rd CCTV Monitor (cj_site_wide.jpg!)
+  const whitePrinter = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 0.44), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  whitePrinter.position.set(1.42, 1.06, -0.12);
+  const pcTower = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.56), matRackMetal);
+  pcTower.position.set(2.15, 1.24, 0.05);
   const mon3Cctv = new THREE.Mesh(
-    new THREE.BoxGeometry(0.72, 0.46, 0.04),
-    new THREE.MeshBasicMaterial({ map: makeScreenTex('#090d14', '#d91e2b', 'HIKVISION 4MP · 9-CAM LIVE', ['[CAM1 SITE] [CAM2 CNTR]', '[CAM3 KDS ] [CAM4 DRIV]', '[CAM5 DIN ] [CAM6 DOOR]', 'SBE Tech DDBR · 2–3 Wks']) })
+    new THREE.BoxGeometry(0.95, 0.60, 0.05),
+    new THREE.MeshBasicMaterial({ map: makeScreenTex('#090d14', '#d91e2b', 'HIKVISION 4MP · 9-CAM LIVE', ['[CAM1 SITE] [CAM2 CNTR]', '[CAM3 KDS ] [CAM4 DRIV]', '[CAM5 DIN ] [CAM6 DOOR]', '2–3 Weeks Retention']) })
   );
-  mon3Cctv.position.set(1.9, 1.56, -0.05);
-  mon3Cctv.rotation.y = -0.32;
-  deskGrp.add(pcTower, mon3Cctv);
+  mon3Cctv.position.set(2.15, 1.88, 0.05);
+  mon3Cctv.rotation.y = -0.35;
+  deskGrp.add(whitePrinter, pcTower, mon3Cctv);
+
+  // 4 Framed Certificates + Wall Vinyl Quote + Sticky Notes on White Tiled Back Wall (cj_site_wide.jpg!)
+  [-1.1, -0.35, 0.4, 1.15].forEach(fx => {
+    const cert = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.03), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    cert.position.set(fx, 2.25, -0.92);
+    const border = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.02), matRackMetal);
+    border.position.set(fx, 2.25, -0.93);
+    deskGrp.add(border, cert);
+  });
+  const wallQuote = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.65, 0.48),
+    new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#eef1f4', '', 'AMA · SUEÑA', 'LUCHA · VIVE', '#334155') })
+  );
+  wallQuote.position.set(0.35, 2.82, -0.92);
+  [[1.1, 1.78], [1.32, 1.82], [1.18, 1.58]].forEach(([nx, ny]) => {
+    const note = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.02), matYellowFrame);
+    note.position.set(nx, ny, -0.92);
+    deskGrp.add(note);
+  });
+  deskGrp.add(wallQuote);
 
   tagGroup(deskGrp, 'cj_desk');
   upperFloorGroup.add(deskGrp);
 
   // =========================================================================
-  // B2. 2-POST OPEN VERTICAL RACK + CURVED REAR CABLES + FLOOR FAN + SAFE/LOCKERS (Sketch #1 + Annex 1.1!)
+  // B2. TALL 2-POST OPEN VERTICAL MDF RACK + FLOOR FAN + SAFE (cj_site_wide.jpg & Annex 1.1!)
   // =========================================================================
-  const rackX = 3.85, rackZ = -2.15;
+  const rackX = 6.85, rackZ = -3.55;
   const rackGrp = new THREE.Group();
   rackGrp.position.set(rackX, 0, rackZ);
 
-  // 2-Post Relay Frame bolted to gray diamond-plate floor + right vertical cable duct
-  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.04, 0.56), matRackMetal);
-  basePlate.position.y = 0.02;
-  const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.48, 0.09), matRackMetal);
-  leftPost.position.set(-0.46, 1.24, 0);
-  const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.48, 0.12), matRackMetal);
-  rightPost.position.set(0.48, 1.24, 0);
+  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.05, 0.72), matRackMetal);
+  basePlate.position.y = 0.025;
+  const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.15, 0.12), matRackMetal);
+  leftPost.position.set(-0.58, 1.58, 0);
+  const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.15, 0.16), matRackMetal);
+  rightPost.position.set(0.62, 1.58, 0);
   rackGrp.add(basePlate, leftPost, rightPost);
 
-  // Curved Rear "Cables" sweeping from back of Rack into the top wall (Sketch #1!)
-  [-0.15, 0.15].forEach((cx, idx) => {
+  // Curved Rear Cat6 Bundles
+  [-0.2, 0.2].forEach((cx, idx) => {
     const rearCableCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(cx, 2.35, -0.05),
-      new THREE.Vector3(cx + (idx === 0 ? -0.14 : 0.14), 2.15, -0.48),
-      new THREE.Vector3(cx, 2.45, -0.92)
+      new THREE.Vector3(cx, 2.95, -0.06),
+      new THREE.Vector3(cx + (idx === 0 ? -0.18 : 0.18), 2.7, -0.68),
+      new THREE.Vector3(cx, 3.05, -1.45)
     ]);
-    const bundle = new THREE.Mesh(new THREE.TubeGeometry(rearCableCurve, 16, 0.032, 8, false), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
-    rackGrp.add(bundle);
+    rackGrp.add(new THREE.Mesh(new THREE.TubeGeometry(rearCableCurve, 16, 0.04, 8, false), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })));
   });
 
-  // White Circular Pedestal/Floor Fan ("Ventilador" in Sketch #1 & bottom-left of Annex 1.1!)
-  const fanHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }));
+  // White Circular Floor Fan + Gray Safe
+  const fanHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.15, 24), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }));
   fanHousing.rotation.x = Math.PI / 2 - 0.25;
-  fanHousing.position.set(0.62, 0.36, 0.72);
-  const fanBlades = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0x94a3b8, wireframe: true }));
+  fanHousing.position.set(0.85, 0.46, 0.95);
+  const fanBlades = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.17, 6), new THREE.MeshStandardMaterial({ color: 0x94a3b8, wireframe: true }));
   fanBlades.rotation.x = Math.PI / 2 - 0.25;
-  fanBlades.position.set(0.62, 0.36, 0.72);
+  fanBlades.position.set(0.85, 0.46, 0.95);
   rackGrp.add(fanHousing, fanBlades);
   animated.fan = fanBlades;
 
-  // Gray Metal Safe / Locker to the right of the Rack ("Casilleros" in Sketch #1 & gray safe in Annex 1.1!)
-  const graySafe = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.86, 0.62), new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.5, roughness: 0.4 }));
-  graySafe.position.set(1.32, 0.43, 0.05);
-  const safeDial = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 14), matRackMetal);
-  safeDial.rotation.x = Math.PI / 2;
-  safeDial.position.set(1.42, 0.35, 0.37);
-  rackGrp.add(graySafe, safeDial);
+  const graySafe = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.1, 0.78), new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.5, roughness: 0.4 }));
+  graySafe.position.set(1.75, 0.55, 0.05);
+  rackGrp.add(graySafe);
 
   tagGroup(rackGrp, 'cj_rack');
   upperFloorGroup.add(rackGrp);
 
   // B2a. ZTE Optical Router/ONT + Telmex/Totalplay Fiber Drops
   const routerGrp = new THREE.Group();
-  routerGrp.position.set(rackX, 1.12, rackZ);
-  const shelfMid = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.03, 0.42), matRackMetal);
-  const zteUnit = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.26), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-  zteUnit.position.set(-0.18, 0.055, 0.04);
-  const blackModem = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.26), matRackMetal);
-  blackModem.position.set(0.22, 0.05, 0.04);
+  routerGrp.position.set(rackX, 1.42, rackZ);
+  const shelfMid = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.04, 0.52), matRackMetal);
+  const zteUnit = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.34), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  zteUnit.position.set(-0.22, 0.07, 0.05);
+  const blackModem = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.34), matRackMetal);
+  blackModem.position.set(0.26, 0.065, 0.05);
   routerGrp.add(shelfMid, zteUnit, blackModem);
   for (let i = 0; i < 5; i++) {
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-    led.position.set(0.09 + i * 0.055, 0.05, 0.18);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    led.position.set(0.11 + i * 0.068, 0.065, 0.23);
     routerGrp.add(led);
     animated.leds.push(led);
   }
   tagGroup(routerGrp, 'cj_router');
   upperFloorGroup.add(routerGrp);
 
-  // Telmex Primary Fiber Drop (Cyan) & Totalplay Backup Drop (Purple)
   const telmexCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(rackX - 0.22, 2.65, -3.02),
-    new THREE.Vector3(rackX - 0.22, 1.85, -2.65),
-    new THREE.Vector3(rackX - 0.18, 1.18, rackZ - 0.08)
+    new THREE.Vector3(rackX - 0.26, 3.35, -5.05),
+    new THREE.Vector3(rackX - 0.26, 2.35, -4.3),
+    new THREE.Vector3(rackX - 0.22, 1.5, rackZ - 0.1)
   ]);
-  const telmexTube = new THREE.Mesh(new THREE.TubeGeometry(telmexCurve, 20, 0.024, 8, false), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.6 }));
+  const telmexTube = new THREE.Mesh(new THREE.TubeGeometry(telmexCurve, 20, 0.03, 8, false), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.6 }));
   upperFloorGroup.add(telmexTube);
   animated.telmexTube = telmexTube;
 
   const totalplayCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(rackX + 0.22, 2.65, -3.02),
-    new THREE.Vector3(rackX + 0.22, 1.85, -2.65),
-    new THREE.Vector3(rackX + 0.22, 1.18, rackZ - 0.08)
+    new THREE.Vector3(rackX + 0.26, 3.35, -5.05),
+    new THREE.Vector3(rackX + 0.26, 2.35, -4.3),
+    new THREE.Vector3(rackX + 0.26, 1.5, rackZ - 0.1)
   ]);
-  const totalplayTube = new THREE.Mesh(new THREE.TubeGeometry(totalplayCurve, 20, 0.022, 8, false), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x6b21a8, emissiveIntensity: 0.25 }));
+  const totalplayTube = new THREE.Mesh(new THREE.TubeGeometry(totalplayCurve, 20, 0.028, 8, false), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x6b21a8, emissiveIntensity: 0.25 }));
   upperFloorGroup.add(totalplayTube);
   animated.totalplayTube = totalplayTube;
 
-  // B2b. Top of Rack: Horizontal Cable Managers + 48p Patch Panel + 48p Grandstream PoE Switch (exact match to Annex 1.1 & 1.2!)
+  // B2b. Top of Rack: 4 Black Horizontal Cable Managers + 48p Patch Panel + 48p Grandstream PoE Switch (cj_site_wide.jpg!)
   const swPatchGrp = new THREE.Group();
-  swPatchGrp.position.set(rackX, 2.12, rackZ);
-  [0.26, 0.02, -0.22].forEach(cy => {
-    const mgr = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.1, 0.18), matRackMetal);
-    mgr.position.set(0, cy, 0.08);
+  swPatchGrp.position.set(rackX, 2.68, rackZ);
+  [0.34, 0.04, -0.26, -0.44].forEach(cy => {
+    const mgr = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.13, 0.22), matRackMetal);
+    mgr.position.set(0, cy, 0.1);
     swPatchGrp.add(mgr);
   });
-  const patch48 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.11, 0.14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-  patch48.position.set(0, 0.14, 0.04);
-  const gsSwitch48 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.11, 0.36), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7 }));
-  gsSwitch48.position.set(0, -0.1, 0);
+  const patch48 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.18), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  patch48.position.set(0, 0.19, 0.05);
+  const gsSwitch48 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.44), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7 }));
+  gsSwitch48.position.set(0, -0.11, 0);
   swPatchGrp.add(patch48, gsSwitch48);
 
   for (let col = 0; col < 16; col++) {
-    const px = -0.37 + col * 0.049;
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.02), new THREE.MeshBasicMaterial({ color: col % 3 === 0 ? 0xfec521 : 0x22c55e }));
-    led.position.set(px, -0.1, 0.19);
+    const px = -0.46 + col * 0.061;
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.024), new THREE.MeshBasicMaterial({ color: col % 3 === 0 ? 0xfec521 : 0x22c55e }));
+    led.position.set(px, -0.11, 0.23);
     swPatchGrp.add(led);
     animated.leds.push(led);
 
     const cordCrv = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(px, 0.14, 0.12),
-      new THREE.Vector3(px, 0.02, 0.22),
-      new THREE.Vector3(px, -0.09, 0.18)
+      new THREE.Vector3(px, 0.19, 0.15),
+      new THREE.Vector3(px, 0.04, 0.28),
+      new THREE.Vector3(px, -0.1, 0.22)
     ]);
-    swPatchGrp.add(new THREE.Mesh(new THREE.TubeGeometry(cordCrv, 6, 0.007, 5, false), new THREE.MeshStandardMaterial({ color: 0x2563eb })));
+    swPatchGrp.add(new THREE.Mesh(new THREE.TubeGeometry(cordCrv, 6, 0.009, 5, false), new THREE.MeshStandardMaterial({ color: 0x2563eb })));
   }
   tagGroup(swPatchGrp, 'cj_switch_patch');
   upperFloorGroup.add(swPatchGrp);
 
-  // B2c. 5 Vertical Side-by-Side Server Units with Blue LEDs + SBE Tech DVR (exact match to Annex 1.1 & 1.3!)
+  // B2c. 5 Vertical Server Units with Blue LEDs + Hikvision NVR + Epcom & AX Hybrid Pro Boxes
   const srvGrp = new THREE.Group();
-  srvGrp.position.set(rackX, 1.58, rackZ);
-  const srvShelf = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.04, 0.42), matRackMetal);
-  srvShelf.position.y = -0.16;
+  srvGrp.position.set(rackX, 1.98, rackZ);
+  const srvShelf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.52), matRackMetal);
+  srvShelf.position.y = -0.2;
   srvGrp.add(srvShelf);
   for (let s = 0; s < 5; s++) {
-    const sx = -0.34 + s * 0.17;
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.36), matRackMetal);
-    tower.position.set(sx, 0.01, 0);
-    const blueLed = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-    blueLed.position.set(sx, -0.06, 0.19);
+    const sx = -0.42 + s * 0.21;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.38, 0.44), matRackMetal);
+    tower.position.set(sx, 0.02, 0);
+    const blueLed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    blueLed.position.set(sx, -0.08, 0.24);
     srvGrp.add(tower, blueLed);
     animated.leds.push(blueLed);
   }
-  // SBE Tech DVR/NVR + Blue & White Security Boxes below shelf (seen in Annex 1.1 & 1.5!)
-  const dvrUnit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.09, 0.36), matRackMetal);
-  dvrUnit.position.set(0, -0.78, 0);
-  const blueKeyBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.38, 0.12), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
-  blueKeyBox.position.set(-0.22, -1.08, 0.16);
-  const whiteHikBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.38, 0.14), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
-  whiteHikBox.position.set(0.18, -1.08, 0.16);
+  const dvrUnit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.44), matRackMetal);
+  dvrUnit.position.set(0, -0.96, 0);
+  const blueKeyBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.15), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+  blueKeyBox.position.set(-0.26, -1.35, 0.2);
+  const whiteHikBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.17), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
+  whiteHikBox.position.set(0.24, -1.35, 0.2);
   srvGrp.add(dvrUnit, blueKeyBox, whiteHikBox);
 
   tagGroup(srvGrp, 'cj_servers');
   upperFloorGroup.add(srvGrp);
 
   // =========================================================================
-  // B3. RACK BASE UPS + SEPARATE ELECTRICAL ROOM ("Tierra Física" + "Regulador" + Yellow "Figura Estrella" ⭐!)
+  // B3. RACK BASE UPS + SPACIOUS ELECTRICAL ROOM ("Tierra Física" + "Regulador" + Figura Estrella ⭐)
   // =========================================================================
   const upsElecGrp = new THREE.Group();
-
-  // Rack Base Tripp Lite / CDP UPS with glowing blue LCD (Annex 1.1 & 1.6!)
-  const baseUps = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.24, 0.44), matRackMetal);
-  baseUps.position.set(rackX, 0.16, rackZ);
-  const upsBlueLcd = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
-  upsBlueLcd.position.set(rackX + 0.12, 0.16, rackZ + 0.23);
+  const baseUps = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.3, 0.54), matRackMetal);
+  baseUps.position.set(rackX, 0.2, rackZ);
+  const upsBlueLcd = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.02), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+  upsBlueLcd.position.set(rackX + 0.16, 0.2, rackZ + 0.28);
   upsElecGrp.add(baseUps, upsBlueLcd);
 
-  // Orange Isolated-Ground Duplex Receptacles + White RJ45 Faceplate on SITE wall (Annex 1.9!)
-  const orangeOutlet = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.04), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.35 }));
-  orangeOutlet.position.set(4.85, 0.65, -2.99);
-  const whiteFaceplate = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.04), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-  whiteFaceplate.position.set(4.85, 1.02, -2.99);
+  const orangeOutlet = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.05), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.35 }));
+  orangeOutlet.position.set(8.2, 0.85, -5.05);
+  const whiteFaceplate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.05), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  whiteFaceplate.position.set(8.2, 1.32, -5.05);
   upsElecGrp.add(orangeOutlet, whiteFaceplate);
 
-  // Separate Electrical Room across the hall (Sketch #1 bottom-left: "Entrada con puerta", "Tierra Física", "Regulador", Annexes 1.10–1.12!)
-  const elecWallBack = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.6, 0.16), matWhiteTile);
-  elecWallBack.position.set(-0.3, 1.3, 4.95);
-  const elecWallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 3.1), matWhiteTile);
-  elecWallLeft.position.set(-1.75, 1.3, 3.45);
-  const elecWallRight = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 3.1), matWhiteTile);
-  elecWallRight.position.set(1.15, 1.3, 3.45);
+  // Separate Electrical Room across the hall (X: -2.2..+2.2, Z: +3.6..+8.0)
+  const elecWallBack = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.3, 0.2), matWhiteTile);
+  elecWallBack.position.set(0.0, 1.65, 8.0);
+  const elecWallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.3, 4.4), matWhiteTile);
+  elecWallLeft.position.set(-2.2, 1.65, 5.8);
+  const elecWallRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.3, 4.4), matWhiteTile);
+  elecWallRight.position.set(2.2, 1.65, 5.8);
   upperFloorGroup.add(elecWallBack, elecWallLeft, elecWallRight);
 
-  // Yellow "PRECAUCIÓN RIESGO ELÉCTRICO" & Green "RUTA DE EVACUACIÓN" signs over Electrical Room entrance (Annex 1.10!)
   const warnElecSign = new THREE.Mesh(
-    new THREE.BoxGeometry(0.56, 0.62, 0.04),
+    new THREE.BoxGeometry(0.72, 0.78, 0.05),
     new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#eab308', '#111111', '⚡ RIESGO', 'ELÉCTRICO', '#111111') })
   );
-  warnElecSign.position.set(-0.7, 2.25, 1.95);
+  warnElecSign.position.set(-0.6, 2.85, 3.6);
   const evacSign = new THREE.Mesh(
-    new THREE.BoxGeometry(0.95, 0.42, 0.04),
+    new THREE.BoxGeometry(1.2, 0.52, 0.05),
     new THREE.MeshBasicMaterial({ map: makeLabelSignTex('#15803d', '#ffffff', 'EVACUACIÓN', '← RUTA SEGURA', '#ffffff') })
   );
-  evacSign.position.set(0.35, 2.28, 1.95);
+  evacSign.position.set(0.85, 2.88, 3.6);
   upsElecGrp.add(warnElecSign, evacSign);
 
-  // 3 Gray Electrical / Grounding Breaker Panels + Vertical Metallic Conduits ("Tierra Física" in Sketch #1 & Annex 1.10–1.11!)
-  [2.6, 3.45, 4.3].forEach(pz => {
-    const breakerBox = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.62), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6 }));
-    breakerBox.position.set(0.95, 1.25, pz);
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.85, 8), matSteel);
-    pipe.position.set(0.95, 2.2, pz);
+  [4.5, 5.8, 7.1].forEach(pz => {
+    const breakerBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.45, 0.82), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6 }));
+    breakerBox.position.set(1.95, 1.55, pz);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.15, 8), matSteel);
+    pipe.position.set(1.95, 2.75, pz);
     upsElecGrp.add(breakerBox, pipe);
   });
 
-  // AMCR Industrial Voltage Regulator in bottom-left of Electrical Room ("Regulador" in Sketch #1 & Annex 1.12!)
-  const amcrReg = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.48), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55 }));
-  amcrReg.position.set(-1.15, 0.42, 4.45);
+  const amcrReg = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.92, 0.62), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55 }));
+  amcrReg.position.set(-1.35, 0.48, 7.2);
   upsElecGrp.add(amcrReg);
 
-  // Iconic Yellow "Figura Estrella" ⭐ + "Estante" right between Electrical Room and Stairs (Sketch #1!)
-  const starShelf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 0.65), matBlackDesk);
-  starShelf.position.set(1.85, 0.48, 4.35);
-  const bigYellowStar = makeStarShapeMesh(0.62, 0.16, 0xfec521);
-  bigYellowStar.position.set(2.95, 0.95, 4.45);
+  // Iconic Yellow "Figura Estrella" ⭐ + Shelf between Electrical Room & Stairs
+  const starShelf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.15, 0.85), matBlackDesk);
+  starShelf.position.set(3.4, 0.58, 7.35);
+  const bigYellowStar = makeStarShapeMesh(0.85, 0.2, 0xfec521);
+  bigYellowStar.position.set(5.1, 1.25, 7.45);
   upperFloorGroup.add(starShelf, bigYellowStar);
 
   tagGroup(upsElecGrp, 'cj_ups_power');
   upperFloorGroup.add(upsElecGrp);
 
-  // =========================================================================
-  // B4. HIKVISION CAMERAS (Corner inside SITE + Outside by Blue SITE Sign) & CEILING SMOKE/PIR SENSOR
-  // =========================================================================
+  // B4. HIKVISION CAMERAS & CEILING DETECTOR
   const hikGrp = new THREE.Group();
-  // Camera #1: Bottom-Left corner inside SITE ("Camara" in Sketch #1!)
-  const camInside = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-  camInside.position.set(-1.62, 2.42, 0.25);
-  // Camera #2: Upper-Right outside SITE door next to Blue SITE sign ("Camara" in Sketch #1 & Annex 1.0/1.13!)
-  const camDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-  camDoor.position.set(4.85, 2.48, 0.62);
-  // Ceiling Smoke/PIR Detector inside SITE (Annex 1.14)
-  const smokeDet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  smokeDet.position.set(2.2, 2.65, -1.2);
-  const alarmLed = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0xd91e2b }));
-  alarmLed.position.set(2.2, 2.58, -1.2);
+  const camInside = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  camInside.position.set(-1.92, 3.15, 1.12);
+  const camDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  camDoor.position.set(7.75, 3.15, 1.65);
+  const smokeDet = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  smokeDet.position.set(3.8, 3.45, -1.8);
+  const alarmLed = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0xd91e2b }));
+  alarmLed.position.set(3.8, 3.36, -1.8);
   animated.alarmLight = alarmLed;
   hikGrp.add(camInside, camDoor, smokeDet, alarmLed);
 
@@ -660,20 +783,20 @@ window.BuildCarlsJrScene = function (THREE) {
   // C. CAT6 STRUCTURED CABLING TRUNKS FOR LIVE 3D OSI PACKET SIMULATION
   // =========================================================================
   const posToSwitchCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.9, 1.24, -0.5),
-    new THREE.Vector3(-0.9, 2.95, -2.85),
-    new THREE.Vector3(rackX, 3.45, -2.85),
-    new THREE.Vector3(rackX, 5.42, rackZ)
+    new THREE.Vector3(-1.5, 1.48, -0.6),
+    new THREE.Vector3(-1.5, 4.3, -4.8),
+    new THREE.Vector3(rackX, 5.4, -4.8),
+    new THREE.Vector3(rackX, 7.75, rackZ)
   ]);
   const switchToKdsCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(rackX, 5.35, rackZ),
-    new THREE.Vector3(rackX, 4.92, rackZ),
-    new THREE.Vector3(rackX, 5.35, rackZ),
-    new THREE.Vector3(3.0, 3.3, -2.6),
-    new THREE.Vector3(2.1, 1.82, -0.35)
+    new THREE.Vector3(rackX, 7.65, rackZ),
+    new THREE.Vector3(rackX, 7.15, rackZ),
+    new THREE.Vector3(rackX, 7.65, rackZ),
+    new THREE.Vector3(5.2, 4.9, -4.2),
+    new THREE.Vector3(2.6, 2.35, -0.4)
   ]);
   [posToSwitchCurve, switchToKdsCurve].forEach(crv => {
-    root.add(new THREE.Mesh(new THREE.TubeGeometry(crv, 36, 0.02, 6, false), new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: 0.55 })));
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(crv, 36, 0.028, 6, false), new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: 0.55 })));
   });
   animated.orderPaths = [posToSwitchCurve, switchToKdsCurve];
 
@@ -682,11 +805,12 @@ window.BuildCarlsJrScene = function (THREE) {
     interactables,
     animated,
     floors: [
-      { id: 'all', en: 'All Floors', es: 'Todos los Pisos', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = true; } },
-      { id: 'gf',  en: 'Ground Floor (Restaurant)', es: 'Planta Baja (Restaurante)', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = false; }, cam: { pos: [-10.5, 6.2, 7.2], target: [0.0, 1.2, 0.2] } },
-      { id: 'uf',  en: 'Upper Floor (SITE & Elec.)', es: 'Planta Alta (SITE y Elec.)', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = true; }, cam: { pos: [2.2, 9.8, 7.8], target: [2.0, 4.4, 0.6] } }
+      { id: 'all', en: 'All Floors', es: 'Todos los Pisos', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = true; }, cam: { pos: [-14.5, 13.5, 19.5], target: [1.2, 4.2, 0.8] } },
+      { id: 'gf',  en: 'Ground Floor (Restaurant)', es: 'Planta Baja (Restaurante)', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = false; }, cam: { pos: [-16.5, 9.5, 12.5], target: [-0.2, 1.8, 0.4] } },
+      { id: 'uf',  en: 'Upper Floor (SITE & Elec.)', es: 'Planta Alta (SITE y Elec.)', apply: () => { groundFloorGroup.visible = true; upperFloorGroup.visible = true; }, cam: { pos: [3.5, 15.5, 13.5], target: [3.2, 6.6, 0.8] } }
     ],
-    defaultCam: { pos: [-8.2, 8.8, 11.4], target: [0.8, 2.8, 0.4] },
-    nsqkRoomCam: { pos: [2.35, 5.05, 0.15], target: [2.15, 4.65, -2.25] }
+    defaultCam: { pos: [-14.5, 13.5, 19.5], target: [1.2, 4.2, 0.8] },
+    // Spacious center-of-room 360° viewpoint standing right inside the wide SITE room!
+    nsqkRoomCam: { pos: [3.8, 7.05, -0.8], target: [3.8, 6.85, -3.5] }
   };
 };

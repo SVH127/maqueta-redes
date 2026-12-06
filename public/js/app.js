@@ -3,9 +3,9 @@
   const container = document.getElementById('canvas-container');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b0b0e);
-  scene.fog = new THREE.FogExp2(0x0b0b0e, 0.028);
+  scene.fog = new THREE.FogExp2(0x0b0b0e, 0.0075);
 
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -13,27 +13,27 @@
   container.appendChild(renderer.domElement);
 
   // Atmospheric NSQK-inspired Studio Lighting
-  const ambLight = new THREE.AmbientLight(0xdbeafe, 0.58);
+  const ambLight = new THREE.AmbientLight(0xdbeafe, 0.65);
   scene.add(ambLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff3e0, 0.95);
-  keyLight.position.set(8, 14, 9);
+  const keyLight = new THREE.DirectionalLight(0xfff3e0, 0.98);
+  keyLight.position.set(14, 24, 16);
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0xd91e2b, 1.1, 18);
-  rimLight.position.set(-4.2, 5.6, 1.5);
+  const rimLight = new THREE.PointLight(0xd91e2b, 1.15, 34);
+  rimLight.position.set(-7.5, 9.2, 2.8);
   scene.add(rimLight);
 
-  const siteLight = new THREE.PointLight(0x38bdf8, 0.85, 10);
-  siteLight.position.set(0.2, 5.8, -1.2);
+  const siteLight = new THREE.PointLight(0x38bdf8, 0.95, 22);
+  siteLight.position.set(3.8, 8.8, -2.0);
   scene.add(siteLight);
 
-  const alarmStrobe = new THREE.PointLight(0xff1e1e, 0, 16);
-  alarmStrobe.position.set(0, 5.5, 0);
+  const alarmStrobe = new THREE.PointLight(0xff1e1e, 0, 28);
+  alarmStrobe.position.set(2.5, 8.5, 0);
   scene.add(alarmStrobe);
 
   // Subtle Ground Grid
-  const grid = new THREE.GridHelper(28, 28, 0x2a2d3a, 0x161821);
+  const grid = new THREE.GridHelper(56, 36, 0x2a2d3a, 0x161821);
   grid.position.y = -0.29;
   scene.add(grid);
 
@@ -44,19 +44,22 @@
   heWorld.root.visible = false;
   scene.add(heWorld.root);
 
-  // Add floating glowing 3D Beacon Pins above each hotspot so presenters spot them easily
+  // Add floating glowing 3D Beacon Pins above each hotspot (handles scaled worlds cleanly)
   function attachBeacons(world, list, hexColor) {
+    world.root.updateMatrixWorld(true);
     list.forEach(item => {
       const grp = world.interactables.find(g => g.userData.hotspotId === item.id);
       if (!grp) return;
       const box = new THREE.Box3().setFromObject(grp);
       const center = new THREE.Vector3();
       box.getCenter(center);
+      const worldPos = new THREE.Vector3(center.x, box.max.y + 0.42, center.z);
+      world.root.worldToLocal(worldPos);
       const pin = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.OctahedronGeometry(0.16 / world.root.scale.x, 0),
         new THREE.MeshBasicMaterial({ color: hexColor })
       );
-      pin.position.set(center.x, box.max.y + 0.25, center.z);
+      pin.position.copy(worldPos);
       pin.userData.hotspotId = item.id;
       pin.userData.isBeacon = true;
       world.root.add(pin);
@@ -80,13 +83,27 @@
     movedDist: 0
   };
 
-  function flyCameraTo(posArr, targetArr) {
+  const keysDown = {};
+  window.addEventListener('keydown', e => { keysDown[e.code] = true; });
+  window.addEventListener('keyup',   e => { keysDown[e.code] = false; });
+
+  function flyCameraTo(posArr, targetArr, forceRoomPivot) {
     const tgt = new THREE.Vector3(targetArr[0], targetArr[1], targetArr[2]);
     const pos = new THREE.Vector3(posArr[0], posArr[1], posArr[2]);
+    if (forceRoomPivot) {
+      // True eye-level 360° pivot right from posArr looking toward targetArr (zero wall-clipping!)
+      const lookDir = tgt.clone().sub(pos).normalize();
+      const sph = new THREE.Spherical().setFromVector3(lookDir.clone().negate().multiplyScalar(0.22));
+      camState.desiredTarget.copy(pos);
+      camState.desiredSpherical.radius = 0.22;
+      camState.desiredSpherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, sph.phi));
+      camState.desiredSpherical.theta = sph.theta;
+      return;
+    }
     const offset = pos.clone().sub(tgt);
     const sph = new THREE.Spherical().setFromVector3(offset);
     camState.desiredTarget.copy(tgt);
-    camState.desiredSpherical.radius = Math.max(1.1, Math.min(34, sph.radius));
+    camState.desiredSpherical.radius = Math.max(0.22, Math.min(58, sph.radius));
     camState.desiredSpherical.phi = Math.max(0.18, Math.min(Math.PI / 2 + 0.14, sph.phi));
     camState.desiredSpherical.theta = sph.theta;
   }
@@ -114,10 +131,12 @@
     camState.movedDist += Math.hypot(dx, dy);
 
     if (camState.dragButton === 0) {
-      camState.desiredSpherical.theta -= dx * 0.0065;
-      camState.desiredSpherical.phi = Math.max(0.16, Math.min(Math.PI / 2 + 0.1, camState.desiredSpherical.phi - dy * 0.006));
+      const rotDir = isRoomMode ? -1 : 1;
+      camState.desiredSpherical.theta -= dx * 0.0055 * rotDir;
+      const maxPhi = isRoomMode ? (Math.PI - 0.25) : (Math.PI / 2 + 0.12);
+      camState.desiredSpherical.phi = Math.max(0.16, Math.min(maxPhi, camState.desiredSpherical.phi - dy * 0.0055 * rotDir));
     } else {
-      const panSpeed = camState.desiredSpherical.radius * 0.0014;
+      const panSpeed = Math.max(2.5, camState.desiredSpherical.radius) * 0.0014;
       const forward = new THREE.Vector3();
       camera.getWorldDirection(forward);
       const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
@@ -136,7 +155,12 @@
 
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault();
-    camState.desiredSpherical.radius = Math.max(1.1, Math.min(34, camState.desiredSpherical.radius + e.deltaY * 0.009));
+    if (isRoomMode && e.deltaY > 0) {
+      isRoomMode = false;
+      document.getElementById('btn-view-cutaway').classList.add('active');
+      document.getElementById('btn-view-room').classList.remove('active');
+    }
+    camState.desiredSpherical.radius = Math.max(0.22, Math.min(58, camState.desiredSpherical.radius + e.deltaY * 0.014));
   }, { passive: false });
 
   // =========================================================================
@@ -216,7 +240,7 @@
       const hs = findHotspotData(hitId);
       if (hs) {
         container.style.cursor = 'pointer';
-        tooltipEl.innerHTML = `<span>${hs.tag}</span>${hs[lang].name}`;
+        tooltipEl.innerHTML = `<span>${hs[lang].badge || hs.tag}</span>${hs[lang].name}`;
         tooltipEl.style.left = `${e.clientX}px`;
         tooltipEl.style.top = `${e.clientY}px`;
         tooltipEl.classList.remove('hidden');
@@ -268,6 +292,9 @@
   function selectHotspot(id) {
     const hs = findHotspotData(id);
     if (!hs) return;
+    isRoomMode = false;
+    document.getElementById('btn-view-cutaway').classList.add('active');
+    document.getElementById('btn-view-room').classList.remove('active');
     const w = getActiveWorld();
     if (w.floors && activeFloorId !== 'all') {
       activeFloorId = 'all';
@@ -283,11 +310,16 @@
     renderInspector();
   }
 
-  window.openPhotoLightbox = function (src) {
+  window.openPhotoLightbox = function (src, cap) {
     const m = document.getElementById('photo-modal');
     const im = document.getElementById('lightbox-img');
+    const cp = document.getElementById('lightbox-cap');
     if (m && im) {
       im.src = src;
+      if (cp) {
+        cp.textContent = cap || '';
+        cp.style.display = cap ? 'block' : 'none';
+      }
       m.classList.remove('hidden');
     }
   };
@@ -303,20 +335,30 @@
     const t = hs[lang];
     const ui = window.MAQUETA_DATA.ui[lang];
 
-    document.getElementById('insp-tag').textContent = hs.tag;
+    document.getElementById('insp-tag').textContent = t.badge || hs.tag;
     document.getElementById('insp-title').textContent = t.name;
     document.getElementById('insp-sub').textContent = t.subtitle;
 
     let html = '';
-    if (hs.photos && hs.photos.length) {
-      html += `<div style="font-size:10.5px;font-weight:700;color:var(--brand-accent);margin-bottom:5px">${ui.photoLabel}</div>`;
-      html += `<div class="photo-strip">` + hs.photos.map(src =>
-        `<img class="photo-thumb" src="${src}" alt="Site photo" onclick="window.openPhotoLightbox('${src}')" />`
-      ).join('') + `</div>`;
+    if (t.whatIs) {
+      html += `<div class="what-is-box"><strong>${ui.whatIsPrefix}</strong>${t.whatIs}</div>`;
     }
-    html += `<p class="inspector-desc">${t.desc}</p>`;
-    if (t.secNote) {
-      html += `<div class="security-note"><strong>${ui.secNotePrefix}</strong>${t.secNote}</div>`;
+
+    const visuals = t.visuals || (hs.photos || []).map(p => ({ src: p, cap: '' }));
+    if (visuals.length) {
+      html += `<div style="font-size:10.5px;font-weight:700;color:var(--brand-accent);margin-bottom:6px">${ui.photoLabel}</div>`;
+      html += `<div class="visual-grid">` + visuals.map((v, idx) => {
+        const isHero = (visuals.length === 1) || (visuals.length % 2 === 1 && idx === 0);
+        const safeCap = (v.cap || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<div class="visual-card${isHero ? ' hero' : ''}" onclick="window.openPhotoLightbox('${v.src}', '${safeCap}')">` +
+          `<img src="${v.src}" alt="${safeCap}" />` +
+          (v.cap ? `<div class="visual-cap">${v.cap}</div>` : '') +
+          `</div>`;
+      }).join('') + `</div>`;
+    }
+
+    if (t.bullets && t.bullets.length) {
+      html += `<ul class="key-bullets">` + t.bullets.map(b => `<li>${b}</li>`).join('') + `</ul>`;
     }
     if (t.specs && t.specs.length) {
       html += `<div class="specs-grid">` + t.specs.map(([k, v]) =>
@@ -358,7 +400,8 @@
     getHotspotList().forEach(hs => {
       const btn = document.createElement('button');
       btn.className = 'hotspot-item' + (hs.id === activeHotspotId ? ' selected' : '');
-      btn.innerHTML = `<div><span class="hs-name">${hs[lang].name}</span><span class="hs-zone">${hs[lang].zone}</span></div><span class="hs-tag">${hs.tag.split('·')[0].trim()}</span>`;
+      const bTag = (hs[lang].badge || hs.tag).split('·')[0].trim();
+      btn.innerHTML = `<div><span class="hs-name">${hs[lang].name}</span><span class="hs-zone">${hs[lang].zone}</span></div><span class="hs-tag">${bTag}</span>`;
       btn.onclick = () => selectHotspot(hs.id);
       listEl.appendChild(btn);
     });
@@ -479,7 +522,7 @@
       bTube.material.color.setHex(0x22c55e);
       bTube.material.emissive.setHex(0x15803d);
       bTube.material.emissiveIntensity = 0.9;
-      flyCameraTo([3.0, 5.1, 0.2], [3.85, 4.5, -2.15]);
+      flyCameraTo([5.2, 7.3, -0.5], [6.85, 6.7, -3.55]);
       showBanner(lang === 'en'
         ? "⚡ TELMEX PRIMARY FIBER CUT! → Automatic Failover to TOTALPLAY Backup Link ACTIVE (0s POS Downtime)"
         : "⚡ ¡CAÍDA EN FIBRA TELMEX! → Respaldo TOTALPLAY ACTIVO (Continuidad operativa sin caída en cajas)", 5200);
@@ -650,10 +693,10 @@ GE 0/48     MDF-WAN-RTR01        connected  Full-Duplex  1000M    Off      ZTE R
     const w = getActiveWorld();
     if (w.floors) w.floors[0].apply();
     renderFloorBar();
-    flyCameraTo(w.nsqkRoomCam.pos, w.nsqkRoomCam.target);
+    flyCameraTo(w.nsqkRoomCam.pos, w.nsqkRoomCam.target, true);
     showBanner(lang === 'en'
-      ? "👁️ NSQK Interior Mode: Drag left-mouse to look 360° around the room and click any device!"
-      : "👁️ Modo Cuarto NSQK: Arrastra para girar 360° dentro del SITE y haz clic en cualquier equipo!");
+      ? "👁️ 360° Room Mode (65° Wide Lens): Drag to look around, WASD / Arrows to walk, click any device!"
+      : "👁️ Modo Interior 360° (Gran Angular): Arrastra para mirar, usa WASD / Flechas para caminar y haz clic en equipos!");
   };
 
   document.getElementById('insp-close').onclick = () => {
@@ -697,6 +740,25 @@ GE 0/48     MDF-WAN-RTR01        connected  Full-Duplex  1000M    Off      ZTE R
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     const tSec = now * 0.001;
+
+    // Smooth WASD / Arrow-key walking on horizontal plane!
+    const walkSpeed = (isRoomMode ? 4.8 : 7.5) * dt;
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    fwd.y = 0;
+    if (fwd.lengthSq() > 0.0001) fwd.normalize();
+    const rgt = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+    if (keysDown['KeyW'] || keysDown['ArrowUp'])    camState.desiredTarget.addScaledVector(fwd, walkSpeed);
+    if (keysDown['KeyS'] || keysDown['ArrowDown'])  camState.desiredTarget.addScaledVector(fwd, -walkSpeed);
+    if (keysDown['KeyD'] || keysDown['ArrowRight']) camState.desiredTarget.addScaledVector(rgt, walkSpeed);
+    if (keysDown['KeyA'] || keysDown['ArrowLeft'])  camState.desiredTarget.addScaledVector(rgt, -walkSpeed);
+
+    // Smooth wide-angle FOV inside rooms (65°) vs crisp architectural perspective outside (48°)
+    const targetFov = (isRoomMode || camState.spherical.radius < 7.0) ? 65 : 48;
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * 0.1;
+      camera.updateProjectionMatrix();
+    }
 
     // Smooth camera damping
     camState.target.lerp(camState.desiredTarget, 0.085);
