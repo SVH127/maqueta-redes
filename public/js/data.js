@@ -608,8 +608,8 @@ window.MAQUETA_DATA = {
         "img/image9.jpg",
         "img/image4.jpg"
       ],
-      camPos: [0.9, 5.2, 9.8],
-      camTarget: [-0.5, 1.9, 2.5],
+      camPos: [0.8, 5.8, 12.2],
+      camTarget: [-0.8, 1.8, 4.2],
       en: {
         badge: "MAIN NODE · LOBBY",
         name: "Reception Desk, CCTV & Main Network Node",
@@ -672,8 +672,8 @@ window.MAQUETA_DATA = {
         "img/he_bar_interior.jpg",
         "img/he_bar_front.jpg"
       ],
-      camPos: [9.4, 6.2, 9.4],
-      camTarget: [3.6, 1.8, -1.2],
+      camPos: [12.5, 8.2, 7.5],
+      camTarget: [5.0, 1.6, -4.5],
       en: {
         badge: "PBX · DINING · SAFETY",
         name: "Panasonic PBX Telephony, Restaurant/Bar & Safety",
@@ -759,8 +759,8 @@ window.MAQUETA_DATA = {
         "img/he_atrium_up.jpg",
         "img/he_upper_corridor.jpg"
       ],
-      camPos: [9.6, 12.2, 11.8],
-      camTarget: [0.0, 5.4, 0.0],
+      camPos: [13.5, 14.5, 14.5],
+      camTarget: [0.0, 6.2, -1.5],
       en: {
         badge: "WI-FI · UPPER FLOORS",
         name: "Floor Distribution Switches, Wi-Fi & Room 119",
@@ -810,17 +810,17 @@ window.MAQUETA_DATA = {
     },
     {
       id: "he_parking_facade",
-      tag: "BUILDING · RISERS",
+      tag: "ELEVATOR · B1 · FACADE",
       photos: [
+        "img/he_elev_doors.jpg",
+        "img/he_elev_table.jpg",
         "img/he_facade_front.jpg",
-        "img/he_rear_parking.jpg",
         "img/he_parking_bay.jpg",
         "img/he_parking_tank.jpg",
-        "img/he_elev_doors.jpg",
-        "img/he_facade_angle.jpg"
+        "img/he_rear_parking.jpg"
       ],
-      camPos: [-9.8, 6.4, 16.5],
-      camTarget: [-1.2, 1.4, 2.4],
+      camPos: [-14.5, 6.8, 18.5],
+      camTarget: [-5.8, 2.2, 7.8],
       en: {
         badge: "BUILDING · RISERS",
         name: "6-Level Physical Plant, Shafts & Basement",
@@ -828,12 +828,12 @@ window.MAQUETA_DATA = {
         subtitle: "Vertical Service Pathways · Underground Utilities",
         whatIs: "Physical 6-story building envelope (Basement B1, Ground Floor, Floors 1–3, and Rooftop) housing electrical feeds, service shafts, and ISP entry points.",
         visuals: [
+          { src: "img/he_elev_doors.jpg", cap: "6-level stainless elevator shaft & landing doors (B1 to Roof)" },
+          { src: "img/he_elev_table.jpg", cap: "Elevator vestibule seating (octagonal table & equipal chairs)" },
           { src: "img/he_facade_front.jpg", cap: "Front facade: Event Hall, Hotel Lobby, Restaurant, Bar & rooftop frame" },
-          { src: "img/he_rear_parking.jpg", cap: "Rear building risers, exterior conduits & AC units across 4 floors" },
           { src: "img/he_parking_bay.jpg", cap: "Basement B1 parking structure, concrete columns & ceiling conduits" },
           { src: "img/he_parking_tank.jpg", cap: "Basement utility zone: stationary gas tank & boiler maintenance" },
-          { src: "img/he_elev_doors.jpg", cap: "Vertical elevator core running from Basement to upper levels" },
-          { src: "img/he_facade_angle.jpg", cap: "Aerial ISP fiber drop entry along front utility pole" }
+          { src: "img/he_rear_parking.jpg", cap: "Rear building risers, exterior conduits & AC units across 4 floors" }
         ],
         bullets: [
           "<strong>ISP Aerial Drop:</strong> External fiber/coaxial lines enter from the front street pole directly into the Ground-Floor lobby.",
@@ -854,12 +854,12 @@ window.MAQUETA_DATA = {
         subtitle: "Acometida Exterior · Pasos Verticales y Servicios",
         whatIs: "Infraestructura civil de 6 niveles (Sótano, Planta Baja, 3 pisos de habitaciones y Azotea) por donde ingresan los enlaces ISP y suben las canalizaciones.",
         visuals: [
+          { src: "img/he_elev_doors.jpg", cap: "Elevador vertical de 6 niveles (Sótano B1 hasta Azotea)" },
+          { src: "img/he_elev_table.jpg", cap: "Vestíbulo frente al ascensor con mesa octagonal y equipales" },
           { src: "img/he_facade_front.jpg", cap: "Fachada principal de 4 niveles, comercios en P.B. y pérgola en azotea" },
-          { src: "img/he_rear_parking.jpg", cap: "Vista posterior: pasos verticales exteriores y equipos de clima" },
           { src: "img/he_parking_bay.jpg", cap: "Sótano B1 de estacionamiento y canalización eléctrica en losa" },
           { src: "img/he_parking_tank.jpg", cap: "Área de servicios en sótano: tanque estacionario y calderas" },
-          { src: "img/he_elev_doors.jpg", cap: "Núcleo vertical de elevador que conecta los niveles del edificio" },
-          { src: "img/he_facade_angle.jpg", cap: "Poste frontal de acometida aérea de telecomunicaciones" }
+          { src: "img/he_rear_parking.jpg", cap: "Vista posterior: pasos verticales exteriores y equipos de clima" }
         ],
         bullets: [
           "<strong>Acometida Aérea:</strong> Los enlaces de proveedor (Totalplay / Megacable) ingresan desde el poste frontal hacia Planta Baja.",
@@ -882,8 +882,8 @@ window.MAQUETA_DATA = {
         "img/image6.jpg",
         "img/he_facade_front.jpg"
       ],
-      camPos: [9.0, 21.2, 7.8],
-      camTarget: [3.0, 14.8, -3.4],
+      camPos: [11.5, 22.0, 6.5],
+      camTarget: [5.5, 15.6, -7.2],
       en: {
         badge: "ROOFTOP · IDF RACK",
         name: "Service Rack: Panasonic PBX & Voice Blocks",
@@ -939,8 +939,8 @@ window.MAQUETA_DATA = {
         "img/he_reception_close.jpg",
         "img/image9.jpg"
       ],
-      camPos: [0.0, 21.8, 13.2],
-      camTarget: [0.0, 17.8, -2.0],
+      camPos: [0.0, 23.5, 14.5],
+      camTarget: [0.0, 19.0, -2.5],
       en: {
         badge: "CLOUD · SAAS",
         name: "Cloud SaaS: Reservatio, GoDaddy & Zoho Mail",

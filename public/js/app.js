@@ -103,7 +103,7 @@
     const offset = pos.clone().sub(tgt);
     const sph = new THREE.Spherical().setFromVector3(offset);
     camState.desiredTarget.copy(tgt);
-    camState.desiredSpherical.radius = Math.max(0.22, Math.min(58, sph.radius));
+    camState.desiredSpherical.radius = Math.max(0.22, Math.min(72, sph.radius));
     camState.desiredSpherical.phi = Math.max(0.18, Math.min(Math.PI / 2 + 0.14, sph.phi));
     camState.desiredSpherical.theta = sph.theta;
   }
@@ -160,7 +160,7 @@
       document.getElementById('btn-view-cutaway').classList.add('active');
       document.getElementById('btn-view-room').classList.remove('active');
     }
-    camState.desiredSpherical.radius = Math.max(0.22, Math.min(58, camState.desiredSpherical.radius + e.deltaY * 0.014));
+    camState.desiredSpherical.radius = Math.max(0.22, Math.min(72, camState.desiredSpherical.radius + e.deltaY * 0.016));
   }, { passive: false });
 
   // =========================================================================
@@ -775,6 +775,12 @@ GE 0/48     MDF-WAN-RTR01        connected  Full-Duplex  1000M    Off      ZTE R
     // Rotate rack cooling fan
     if (world.animated.fan) {
       world.animated.fan.rotation.y += dt * 9.5;
+    }
+
+    // Smoothly travel the 6-level Elevator Cab between Basement (-3.6) and Rooftop (+14.8)
+    if (world.animated.elevatorCab) {
+      const wave = 0.5 - 0.5 * Math.cos(tSec * 0.42);
+      world.animated.elevatorCab.position.y = -3.6 + wave * 18.4;
     }
 
     // Blink switch / server LEDs organically
