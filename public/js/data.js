@@ -809,68 +809,122 @@ window.MAQUETA_DATA = {
       }
     },
     {
-      id: "he_parking_facade",
-      tag: "ELEVATOR · B1 · FACADE",
+      id: "he_elevator",
+      tag: "ELEVATOR · 6 LEVELS",
       photos: [
         "img/he_elev_doors.jpg",
         "img/he_elev_table.jpg",
+        "img/he_atrium_up.jpg"
+      ],
+      camPos: [-1.2, 5.2, 15.2],
+      camTarget: [-6.8, 2.8, 8.6],
+      en: {
+        badge: "ELEVATOR · 6 LEVELS",
+        name: "6-Level Passenger Elevator & Vestibule",
+        zone: "South-West Core (B1 to Rooftop)",
+        subtitle: "Stainless Sliding Doors · Vertical Riser Adjacency",
+        whatIs: "Vertical passenger elevator core connecting Basement Parking (B1), Ground-Floor Lobby (PB), Guest Floors 1–3, and the Rooftop service level.",
+        visuals: [
+          { src: "img/he_elev_doors.jpg", cap: "Stainless-steel sliding elevator doors & accessibility badge" },
+          { src: "img/he_elev_table.jpg", cap: "Elevator vestibule with octagonal wood table & equipal chairs" },
+          { src: "img/he_atrium_up.jpg", cap: "Upper guest-floor landings served by the vertical core" }
+        ],
+        bullets: [
+          "<strong>Vertical Core:</strong> Located at the south-west corner of the Lobby beside the two restrooms, rising continuously across all 6 levels.",
+          "<strong>Cabling & EMI Note:</strong> Structured UTP pathways run through separate stair/service risers to avoid motor electromagnetic interference (EMI).",
+          "<strong>Accessibility:</strong> Serves guests from underground parking directly to all 3 room levels."
+        ],
+        specs: [
+          ["Levels Served", "6 (B1 → PB → 1F–3F → Roof)"],
+          ["Lobby Location", "South-West Vestibule"],
+          ["Door Type", "2-Panel Stainless Steel"],
+          ["UTP Separation", "Isolated from Motor EMI"]
+        ]
+      },
+      es: {
+        badge: "ELEVADOR · 6 PISOS",
+        name: "Ascensor / Elevador de 6 Niveles y Vestíbulo",
+        zone: "Núcleo Suroeste (Sótano a Azotea)",
+        subtitle: "Puertas de Acero Inoxidable · Recorrido en 6 Niveles",
+        whatIs: "Núcleo vertical de transporte que comunica el Estacionamiento (B1), Lobby en Planta Baja, los Pisos 1.º al 3.º de habitaciones y la Azotea.",
+        visuals: [
+          { src: "img/he_elev_doors.jpg", cap: "Puertas corredizas de acero inoxidable del ascensor" },
+          { src: "img/he_elev_table.jpg", cap: "Vestíbulo frente al elevador con mesa octagonal y equipales" },
+          { src: "img/he_atrium_up.jpg", cap: "Conexión vertical hacia los 3 niveles de habitaciones" }
+        ],
+        bullets: [
+          "<strong>Ubicación Real:</strong> Esquina inferior izquierda del Lobby (junto a los 2 baños), subiendo de forma continua por los 6 niveles.",
+          "<strong>Separación Eléctrica:</strong> Los cables UTP suben por ductos separados del motor de tracción para evitar ruido electromagnético (EMI).",
+          "<strong>Operación:</strong> Conecta directamente el estacionamiento subterráneo con recepción y pisos superiores."
+        ],
+        specs: [
+          ["Niveles", "6 (Sótano a Azotea)"],
+          ["Ubicación P.B.", "Vestíbulo Suroeste"],
+          ["Puertas", "Acero Inoxidable 2 Hojas"],
+          ["Criterio Red", "Aislado de Motores EMI"]
+        ]
+      }
+    },
+    {
+      id: "he_parking_facade",
+      tag: "FACADE · B1 PARKING",
+      photos: [
         "img/he_facade_front.jpg",
         "img/he_parking_bay.jpg",
         "img/he_parking_tank.jpg",
-        "img/he_rear_parking.jpg"
+        "img/he_rear_parking.jpg",
+        "img/he_facade_angle.jpg"
       ],
-      camPos: [-14.5, 6.8, 18.5],
-      camTarget: [-5.8, 2.2, 7.8],
+      camPos: [-14.5, 8.5, 22.0],
+      camTarget: [-1.5, 1.5, 3.0],
       en: {
-        badge: "BUILDING · RISERS",
-        name: "6-Level Physical Plant, Shafts & Basement",
-        zone: "Facade, Elevator Shaft & Basement (B1)",
-        subtitle: "Vertical Service Pathways · Underground Utilities",
-        whatIs: "Physical 6-story building envelope (Basement B1, Ground Floor, Floors 1–3, and Rooftop) housing electrical feeds, service shafts, and ISP entry points.",
+        badge: "BUILDING · B1",
+        name: "Main Facade, Rooftop Pergola & Basement (B1)",
+        zone: "Exterior Facade & Underground Parking",
+        subtitle: "Aerial ISP Drop · Underground Parking & Utilities",
+        whatIs: "Physical 6-story building envelope housing the external ISP aerial entry, rooftop steel pergola, and Basement B1 parking & utility rooms.",
         visuals: [
-          { src: "img/he_elev_doors.jpg", cap: "6-level stainless elevator shaft & landing doors (B1 to Roof)" },
-          { src: "img/he_elev_table.jpg", cap: "Elevator vestibule seating (octagonal table & equipal chairs)" },
           { src: "img/he_facade_front.jpg", cap: "Front facade: Event Hall, Hotel Lobby, Restaurant, Bar & rooftop frame" },
           { src: "img/he_parking_bay.jpg", cap: "Basement B1 parking structure, concrete columns & ceiling conduits" },
           { src: "img/he_parking_tank.jpg", cap: "Basement utility zone: stationary gas tank & boiler maintenance" },
-          { src: "img/he_rear_parking.jpg", cap: "Rear building risers, exterior conduits & AC units across 4 floors" }
+          { src: "img/he_rear_parking.jpg", cap: "Rear building risers, exterior conduits & AC units across 4 floors" },
+          { src: "img/he_facade_angle.jpg", cap: "Aerial ISP fiber drop entry along front utility pole" }
         ],
         bullets: [
           "<strong>ISP Aerial Drop:</strong> External fiber/coaxial lines enter from the front street pole directly into the Ground-Floor lobby.",
-          "<strong>Vertical Pathways:</strong> Power, voice, and UTP risers travel alongside stair/service cores from B1 up to the rooftop.",
-          "<strong>Utility Separation:</strong> Boilers, water pumps, and gas storage sit isolated in Basement B1 away from telecom gear."
+          "<strong>Basement B1:</strong> Houses vehicular ramp, parking bays, yellow/black safety columns, stationary gas tank, and boilers.",
+          "<strong>Utility Separation:</strong> Boilers, water pumps, and gas storage sit isolated in B1 away from telecom gear."
         ],
         specs: [
           ["Total Levels", "6 (B1 + GF + 3F + Roof)"],
           ["ISP Entry", "Aerial Street Pole Drop"],
           ["Basement B1", "Parking · Boilers · Gas"],
-          ["Vertical Core", "Elevator & Stair Risers"]
+          ["Rooftop Crown", "White Steel Pergola + Sign"]
         ]
       },
       es: {
-        badge: "EDIFICIO · DUCTOS",
-        name: "Planta Física de 6 Niveles, Ductos y Sótano",
-        zone: "Fachada, Núcleo Vertical y Sótano (B1)",
-        subtitle: "Acometida Exterior · Pasos Verticales y Servicios",
-        whatIs: "Infraestructura civil de 6 niveles (Sótano, Planta Baja, 3 pisos de habitaciones y Azotea) por donde ingresan los enlaces ISP y suben las canalizaciones.",
+        badge: "FACHADA · SÓTANO B1",
+        name: "Fachada Principal, Pérgola y Estacionamiento (B1)",
+        zone: "Exterior y Sótano Subterráneo",
+        subtitle: "Acometida Aérea ISP · Estacionamiento y Calderas",
+        whatIs: "Envolvente física del edificio donde ingresa la acometida aérea de Internet, la pérgola metálica de azotea y el sótano de estacionamiento y servicios.",
         visuals: [
-          { src: "img/he_elev_doors.jpg", cap: "Elevador vertical de 6 niveles (Sótano B1 hasta Azotea)" },
-          { src: "img/he_elev_table.jpg", cap: "Vestíbulo frente al ascensor con mesa octagonal y equipales" },
           { src: "img/he_facade_front.jpg", cap: "Fachada principal de 4 niveles, comercios en P.B. y pérgola en azotea" },
           { src: "img/he_parking_bay.jpg", cap: "Sótano B1 de estacionamiento y canalización eléctrica en losa" },
           { src: "img/he_parking_tank.jpg", cap: "Área de servicios en sótano: tanque estacionario y calderas" },
-          { src: "img/he_rear_parking.jpg", cap: "Vista posterior: pasos verticales exteriores y equipos de clima" }
+          { src: "img/he_rear_parking.jpg", cap: "Vista posterior: pasos verticales exteriores y equipos de clima" },
+          { src: "img/he_facade_angle.jpg", cap: "Poste frontal de acometida aérea de telecomunicaciones" }
         ],
         bullets: [
           "<strong>Acometida Aérea:</strong> Los enlaces de proveedor (Totalplay / Megacable) ingresan desde el poste frontal hacia Planta Baja.",
-          "<strong>Canalización Vertical:</strong> El cableado UTP y telefónico asciende por los cubos de servicio desde recepción hasta azotea.",
+          "<strong>Sótano B1:</strong> Incluye rampa vehicular, cajón azul con paso peatonal, columnas amarillas/negras, tanque estacionario y calderas.",
           "<strong>Aislamiento de Riesgos:</strong> Calderas, bombas de agua y gas operan en el sótano lejos de los nodos de red."
         ],
         specs: [
           ["Niveles Totales", "6 (Sótano a Azotea)"],
           ["Acometida ISP", "Aérea por Poste Frontal"],
           ["Sótano B1", "Cajones · Calderas · Gas"],
-          ["Paso Vertical", "Cubo de Escaleras/Serv."]
+          ["Azotea", "Pérgola Blanca + Anuncio"]
         ]
       }
     },

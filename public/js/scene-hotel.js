@@ -265,7 +265,7 @@ window.BuildHotelScene = function (THREE) {
   elevCab.position.set(shaftX, 0.15, shaftZ);
   animated.elevatorCab = elevCab;
   elevTower.add(elevCab);
-  tagGroup(elevTower, 'he_parking_facade');
+  tagGroup(elevTower, 'he_elevator');
 
   // Helper: Low Cutaway Partition Wall Outline for any Room (keeps Lobby super clean & readable!)
   function addRoomOutline(parentGrp, cx, cz, w, d, h, wallMat) {
@@ -456,29 +456,29 @@ window.BuildHotelScene = function (THREE) {
     eq.position.set(-4.2 + dx, 0.45, 8.2 + dz);
     elevVestibuleGrp.add(eq);
   });
-  tagGroup(elevVestibuleGrp, 'he_parking_facade');
+  tagGroup(elevVestibuleGrp, 'he_elevator');
   elevVestibuleGrp.add(octTable);
   lvlLobby.add(elevVestibuleGrp);
 
-  // 2. Open Spacious "LOBI" (Z: +5.4..+10.0, X: -5.4..+8.8):
+  // 2. Open Spacious "LOBI" (Z: +5.4..+10.0, X: -5.4..+8.8 — 100% open center hall, zero mid-floor walls!):
   //    - Bottom-center "Sillón" (Sketch 2/2!)
-  //    - Right open area with round "mesa" (X = +5.2, Z = +6.6)
-  //    - Right wall "medallas" glass trophy showcase (X = +8.55, Z = +6.8)
-  //    - Wood-slat accent panel with TV (no clutter!)
+  //    - Right open area with round "mesa" (X = +5.4, Z = +7.0)
+  //    - Right wall "medallas" glass trophy showcase (X = +8.62, Z = +6.8)
   const lobbyFloorTag = makeFloorTag('LOBBY PRINCIPAL', '#183451', '#fef08a', 2.8, 0.56);
-  lobbyFloorTag.position.set(-0.4, 0.16, 7.6);
+  lobbyFloorTag.position.set(0.8, 0.16, 7.8);
   const frontSillon = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.68, 0.85), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-  frontSillon.position.set(0.2, 0.48, 9.45);
+  frontSillon.position.set(0.4, 0.48, 9.55);
   const roundMesa = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.72, 24), matMahogany);
-  roundMesa.position.set(5.4, 0.5, 6.8);
+  roundMesa.position.set(5.4, 0.5, 7.2);
   const medallasCase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.25, 4.6), new THREE.MeshStandardMaterial({ color: 0xb89555, metalness: 0.5, roughness: 0.3 }));
   medallasCase.position.set(8.62, 1.26, 6.8);
   const medallasTag = makeFloorTag('MEDALLAS', '#78350f', '#fef08a', 1.8, 0.42);
-  medallasTag.position.set(7.6, 0.16, 6.8);
-  const woodSlatWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 3.2), matWoodSlats);
-  woodSlatWall.position.set(3.4, 1.44, 7.8);
-  const lobbyTv = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 1.05), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15 }));
-  lobbyTv.position.set(3.28, 1.85, 7.8);
+  medallasTag.position.set(7.5, 0.16, 6.8);
+  // Flush wood-slat accent & TV along South-East perimeter wall (leaves entire Lobby center wide open!)
+  const woodSlatWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.5, 0.16), matWoodSlats);
+  woodSlatWall.position.set(4.6, 1.4, 10.05);
+  const lobbyTv = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.06), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15 }));
+  lobbyTv.position.set(4.6, 1.8, 9.92);
   lvlLobby.add(lobbyFloorTag, frontSillon, roundMesa, medallasCase, medallasTag, woodSlatWall, lobbyTv);
 
   // 3. West Protruding "hab 401" + "Ventas" + 2 "Baños" (Exact left side of Sketch 2/2!)
